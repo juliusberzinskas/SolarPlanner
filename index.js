@@ -21,14 +21,6 @@ async function initMap() {   //pagrindine funkcija kuri tiesiog sukuria pati zem
   infoWindow.open(map);
 
   map.addListener("click", (mapsMouseEvent) => {
-    
-    if(b>4){
-      let infoWindow = new google.maps.InfoWindow({
-        content: "Jau sukurti 4 taskai",
-        position: myLatlng,
-      });
-    };
-
     infoWindow.close();
     const koordinates = [];
 
@@ -41,7 +33,7 @@ async function initMap() {   //pagrindine funkcija kuri tiesiog sukuria pati zem
         position: koordinates[i],
         map,
       });
-      
+
     };
 
     
