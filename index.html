@@ -1,19 +1,62 @@
 <!DOCTYPE html>
-<html lang="en">
-  <head>
-    <title>Add Map</title>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saules paneliu Planavimas</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
+</head>
+<body>
 
-    <link rel="stylesheet" type="text/css" href="./style.css" />
-    <script type="module" src="./index.js"></script>
-  </head>
-  <body>
-    <h3>My Google Maps Demo</h3>
-    <!--The div element for the map -->
-    <div id="map"></div>
+<header class="main-header">
+    <nav class="main-nav">
+        <ul>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#project">Project</a></li>
+            <li><a href="#loads">Loads</a></li>
+            <li><a href="#roof">Roof</a></li>
+            <li><a href="#design">Design</a></li>
+            <li><a href="#results">Results</a></li>
+            <li><a href="#summary">Summary</a></li>
+        </ul>
+    </nav>
+</header>
 
-    <!-- prettier-ignore -->
-    <script>(g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})
-        ({key: "AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg", v: "beta"});</script>
-  </body>
+<main>
+    <section id="map" style="height: 50%;"> <!-- Pakeista ID ir pridėtas aukštis -->
+      <h1>Mano Žemėlapis</h1>
+    </section>
+
+    <section class="address-input">
+        <h1>Adreso Įvedimas</h1>
+        <input type="text" placeholder="Įveskite adresą">
+        <button type="button">Ieškoti</button>
+    </section>
+
+    <section class="project-info">
+        <h1>Projekto Informacija</h1>
+        <input type="text" placeholder="Projekto Pavadinimas">
+        <input type="text" placeholder="Savininko Vardas">
+        <button type="button" class="continue-btn">Tęsti</button>
+    </section>
+
+    <section class="roof-design">
+        <h1>Stogo Dizainas</h1>
+        <!-- Čia būtų įtrauktos stogo rūšys ir formos su ikonėlėmis -->
+        <button type="button" class="continue-btn">Tęsti</button>
+    </section>
+
+    <!-- Čia būtų įtraukti kiti puslapio skyriai -->
+</main>
+
+<footer class="main-footer">
+    <p>© 2023 saulės Panelių Planavimas</p>
+</footer>
+
+<!-- Google Maps JavaScript API -->
+<script type="module" src="index.js"></script>
+<script>(g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})
+    ({key: "AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg", v: "beta"});</script>
+</body>
 </html>
