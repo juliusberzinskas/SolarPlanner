@@ -2,7 +2,7 @@ async function initMap() {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html'o diva
 
   const myLatlng = { lat: -25.363, lng: 131.044 }; //klasem paduodam position tokius
-  const { Map } = await google.maps.importLibrary("maps"); //issicallinam reikalinga biblioteka
+//issicallinam reikalinga biblioteka
   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
   const map = new google.maps.Map(document.getElementById("map"), {
@@ -41,6 +41,8 @@ async function initMap() {
         map,
       });
       a++;
+
+
     }
   });
 }
