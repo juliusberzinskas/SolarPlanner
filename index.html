@@ -3,57 +3,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Soliarinių Panelių Planavimas</title>
-<link rel="stylesheet" href="styles.css">
+<title>Saules paneliu Planavimas</title>
+<link rel="stylesheet" href="style.css">
 <script src="https://polyfill.io/v3/polyfill.min.js?features=default"></script>
-<script>(g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})
-    ({key: "AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg", v: "beta"});</script>
 </head>
 <body>
 
 <header class="main-header">
     <nav class="main-nav">
         <ul>
-            <li><a href="#dashboard">Dashboard</a></li>
-            <li><a href="#project">Project</a></li>
-            <li><a href="#loads">Loads</a></li>
-            <li><a href="#roof">Roof</a></li>
-            <li><a href="#design">Design</a></li>
-            <li><a href="#results">Results</a></li>
-            <li><a href="#summary">Summary</a></li>
+            <big><li><a href="#dashboard">Prietaisų skydelis</a></li></big>
+            <li><a href="#project">Projektas</a></li>
+            <li><a href="#roof">Stogas</a></li>
+            <li><a href="#panels">Moduliai</a></li>
+            <li><a href="#system">Sistema</a></li>
+            <li><a href="#design">Dizainas</a></li>
+            <li><a href="#summary">Suvestinė</a></li>
         </ul>
     </nav>
 </header>
 
 <main>
-    <section id="map" style="height: 50%;"> <!-- Pakeista ID ir pridėtas aukštis -->
-      <h1>Mano Žemėlapis</h1>
-    </section>
+    <div class="left-column">
+        <section class="new-project">
+            <h3>NAUJAS PROJEKTAS</h3>
+            <h4>VIETA</h4>
+            <i>Adresas</i>
+            <input type="text">
+            <h4>Projektas</h4>
+            <i>Projekto pavadinimas</i>
+            <input type="text">
+            <i>Projekto dizaineris</i>
+            <input type="text">
+            <h4>Užsakovas</h4>
+            <i>Užsakovo vardas</i>
+            <input type="text">
+            <i>Telefono numeris</i>
+            <input type="text">
+            <a href="#roof">Testi</a>
+        </section>
 
-    <section class="address-input">
-        <h1>Adreso Įvedimas</h1>
-        <input type="text" placeholder="Įveskite adresą">
-        <button type="button">Ieškoti</button>
-    </section>
+        <div id="roof">
+            <section class="new-roof">
+                <h3>STOGO PASIRINKTYS</h3>
+                <h4>Stogas</h4>
+                <i>foto</i>
+                <h4>Stogo danga</h4>
+                <i>foto</i>
+                <h4>Stogo forma</h4>
+                <i>foto</i>
+                <h4>Pastato aukštis</h4>
+                <input type="text">
+                <h4>Stogo nuolydis</h4>
+                <input type="text">
+                <a href="#panels">Testi</a>
+            </section>
+        </div>
 
-    <section class="project-info">
-        <h1>Projekto Informacija</h1>
-        <input type="text" placeholder="Projekto Pavadinimas">
-        <input type="text" placeholder="Savininko Vardas">
-        <button type="button" class="continue-btn">Tęsti</button>
-    </section>
+        <div id="panels">
+            <section class="new-panels">
+                <h3>MODULIU PASIRINKTYS</h3>
+                <h4>MODULIAI</h4>
+                <select>
+                    <option>Trina Solar</option>
+                    <option>Jinko</option>
+                    <option>Solar Edge</option>
+                </select>
+                <br>
+                <br>
+                <i>Modulio tipas</i>
+                <input type="text">
+                <i>Kitos pasirinktis</i>
+                <input type="text">
+                <i>Kitos pasirinktis</i>
+                <input type="text">
+                <a href="#system">Testi</a>
+            </section>
+        </div>
+        <br>
+        <br>
+        <br>
+        <br>
+        <div id="system">
+            <section class="new-system">
+                <h3>DIZAINO PASIRINKTYS</h3>
+                <h4>SYSTEMOS</h4>
+                <b>foto</b>
+                <h4>Montavimo stilius</h4>
+                <input type="checkbox">Portrait
+                <input type="checkbox">Landscape
+                <br>
+                <br>
+                <h4>Horizontalus atskirimas</h4>
+                <i>Thermo tarpas</i>
+                <input type="text">
+                <h4>Verticalus atskirimas</h4>
+                <i>Thermo tarpas</i>
+                <input type="text">
+                <h4>Pažymėti kliūtis brėžinyje</h4>
+                <input type="checkbox">Taip
+                <input type="checkbox">Ne
+                <br>
+                <a href="#design">Testi</a>
+            </section>
+        </div>
 
-    <section class="roof-design">
-        <h1>Stogo Dizainas</h1>
-        <!-- Čia būtų įtrauktos stogo rūšys ir formos su ikonėlėmis -->
-        <button type="button" class="continue-btn">Tęsti</button>
-    </section>
+    </div>
 
-    <!-- Čia būtų įtraukti kiti puslapio skyriai -->
+    <section id="map">
+        <h1>Mano Žemėlapis</h1>
+    </section>
+    
 </main>
 
 <footer class="main-footer">
-    <p>© 2023 Soliarinių Panelių Planavimas</p>
 </footer>
 
 <!-- Google Maps JavaScript API -->
