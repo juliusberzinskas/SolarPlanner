@@ -9,15 +9,21 @@
 </head>
 <body>
 
+    <div id="initialOptions">
+        <h2>Sveiki prisijunge i saules paneliu planavimo įranki</h2>
+        <button id="createNewProject">Sukurti Naują Projekta</button>
+        <br>
+        <button id="viewSavedProjects">Išsaugoti Projektai</button>
+    </div>
+
 <header class="main-header">
     <nav class="main-nav">
         <ul>
-            <big><li><a href="#dashboard">Prietaisų skydelis</a></li></big>
+            <li><a href="#dashboard">Prietaisų skydelis</a></li>
             <li><a href="#project">Projektas</a></li>
             <li><a href="#roof">Stogas</a></li>
             <li><a href="#panels">Moduliai</a></li>
-            <li><a href="#system">Sistema</a></li>
-            <li><a href="#design">Dizainas</a></li>
+            <li><a href="#design">Dizainas-Sistema</a></li>
             <li><a href="#summary">Suvestinė</a></li>
         </ul>
     </nav>
@@ -25,118 +31,148 @@
 
 <main>
     <div class="left-column">
-        <section class="new-project">
-            <h3>NAUJAS PROJEKTAS</h3>
-            <h4>VIETA</h4>
-            <i>Adresas</i>
-            <input type="text">
-            <h4>Projektas</h4>
-            <i>Projekto pavadinimas</i>
-            <input type="text">
-            <i>Projekto dizaineris</i>
-            <input type="text">
-            <h4>Užsakovas</h4>
-            <i>Užsakovo vardas</i>
-            <input type="text">
-            <i>Telefono numeris</i>
-            <input type="text">
-            <a href="#roof">Testi</a>
-        </section>
+        <div id="naujasProjektas">
+            <section class="new-project">
+                <h3>NAUJAS PROJEKTAS</h3>
+                <h4>VIETA</h4>
+                <i>Adresas</i>
+                <input type="text">
+                <h4>Projektas</h4>
+                <i>Projekto pavadinimas</i>
+                <input type="text">
+                <i>Projekto dizaineris</i>
+                <input type="text">
+                <h4>Užsakovas</h4>
+                <i>Užsakovo vardas</i>
+                <input type="text">
+                <i>Telefono numeris</i>
+                <input type="text">
+                <button id="testiNaujasProjektas">Testi</button>
+            </section>
+        </div>    
 
-        <div id="roof">
+        <div id="stogoPasirinktys">
             <section class="new-roof">
                 <h3>STOGO PASIRINKTYS</h3>
                 <h4>Stogas</h4>
-                <input type="checkbox" value="flat">Plokščias Stogas
+                <input type="checkbox" id="flatRoof">Plokščias Stogas
                 <br>
-                <input type="checkbox" value="pitch">Vienšlaitis Stogas
+                <input type="checkbox" id="pitchRoof1">Vienšlaitis Stogas
                 <br>
-                <input type="checkbox" value="pitch2">Dvišlaitis Stogas
+                <input type="checkbox" id="pitchRoof2">Dvišlaitis Stogas
                 <h4>Stogo danga</h4>
-                <input type="checkbox" value="flat">Bituminė danga
-                <br>
-                <input type="checkbox" value="pitch1-2">Čerpės
-                <br>
-                <input type="checkbox" value="pitch1-2">Šiferinė danga
-                <br>
-                <input type="checkbox" value="pitch1-2">Lakštinis plienas
-                <br>
-                <input type="checkbox" value="pitch1-2">Nuolatinės siulės danga
+                <div id="roofOptions">
+                    <div class="roof-material" id="bitumineDanga">
+                        <input type="checkbox"> Bituminė danga
+                    </div>
+                    <div class="roof-material" id="cerpes">
+                        <input type="checkbox"> Čerpės
+                    </div>
+                    <div class="roof-material" id="siferineDanga">
+                        <input type="checkbox"> Šiferinė danga
+                    </div>
+                    <div class="roof-material" id="lankstinisPlienas">
+                        <input type="checkbox"> Lakštinis plienas
+                    </div>
+                </div>
                 <h4>Stogo forma</h4>
                 <input type="checkbox">Kvadratas
                 <input type="checkbox">Poligonas
                 <h4>Pastato aukštis</h4>
                 <input type="text">
                 <h4>Stogo nuolydis</h4>
-                <input type="checkbox" value="pitch1">&#60 20°
-                <input type="checkbox" value="pitch2">&#62 25°
+                <input type="checkbox" value="pitch1">&#60; 20°
+                <input type="checkbox" value="pitch2">&#62; 25°
                 <br>
                 <br>
-                <a href="#panels">Testi</a>
+                <button id="atgalStogoPasirinktys">Atgal</button>
+                <button id="testiStogoPasirinktys">Testi</button>
             </section>
         </div>
 
-        <div id="panels">
+        <div id="moduliuPasirinktys">
             <section class="new-panels">
                 <h3>MODULIU PASIRINKTYS</h3>
                 <h4>MODULIAI</h4>
-                <select>
-                    <option>Trina Solar</option>
-                    <option>Jinko</option>
-                    <option>JA Solar</option>
+                <select id="manufacturerSelect">
+                    <option value="trina">Trina Solar</option>
+                    <option value="jinko">Jinko</option>
+                    <option value="JA-solar">JA Solar</option>
                 </select>
                 <i>Modulio tipas</i>
-                <select>
-                    <option value="trina">Vertex S 400W DE09C.07</option>
-                    <option value="trina">Residential 365W DE06X.05</option>
-                    <option value="trina">Vertex S 395W DE09.05</option>
-                    <option value="trina">Vertex S+ 435W Bifacial  NE09RC.05</option>
-                    <option value="trina">Vertex N 610W+ Bifacial NEG19RC.20</option>
-                    <option value="jinko">Tiger Neo 630W 78HC</option>
-                    <option value="jinko">Tiger Neo 625W 78HC-BDV</option>
-                    <option value="jinko">Tiger Neo 480W 60HC</option>
-                    <option value="jinko">Cheetah 410W HC 72M</option>
-                    <option value="jinko">Cheetah 345W HC 60M</option>
-                    <option value="JA-solar">JAM72D42 LB 630W</option>
-                    <option value="JA-solar">JAM54D40 LB 455W</option>
-                    <option value="JA-solar">JAM54D40 LB 455W</option>
-                    <option value="JA-solar">JAM54S30 MR 415W</option>
+
+                <select id="moduleSelect">
+                    <optgroup label="Trina Solar" id="trinaOptions">  
+                        <option>Vertex S 400W DE09C.07</option>
+                        <option>Residential 365W DE06X.05</option>
+                        <option>Vertex S 395W DE09.05</option>
+                        <option>Vertex S+ 435W Bifacial  NE09RC.05</option>
+                        <option>Vertex N 610W+ Bifacial NEG19RC.20</option>
+                    </optgroup>
+
+                    <optgroup label="Jinko" id="jinkoOptions">
+                        <option>Tiger Neo 630W 78HC</option>
+                        <option>Tiger Neo 625W 78HC-BDV</option>
+                        <option>Tiger Neo 480W 60HC</option>
+                        <option>Cheetah 410W HC 72M</option>
+                        <option>Cheetah 345W HC 60M</option>
+                    </optgroup>
+
+                    <optgroup label="JA Solar" id="jaOptions">
+                        <option>JAM72D42 LB 630W</option>
+                        <option>JAM54D40 LB 455W</option>
+                        <option>JAM54D40 LB 455W</option>
+                        <option>JAM54S30 MR 415W</option>
+                        <option>JAM60S20 MR 365W</option>
+                    </optgroup>
                 </select>
                 <i>Ilgis</i>
                 <input type="text">
                 <i>Plotis</i>
                 <input type="text">
                 <br>
-                <a href="#system">Testi</a>
+                <button id="atgalModuliuPasirinktys">Atgal</button>
+                <button id="testiModuliuPasirinktys">Testi</button>
             </section>
         </div>
-        <br>
-        <br>
-        <br>
-        <br>
-        <div id="system">
+
+        <div id="dizainoPasirinktys">
             <section class="new-system">
                 <h3>DIZAINO PASIRINKTYS</h3>
                 <h4>SYSTEMOS</h4>
-                <input type="checkbox" value="flat">D-Dome 6 Xpress
-                <br>
-                <input type="checkbox" value="flat">D-Dome 6.15
-                <br>
-                <input type="checkbox" value="flat">D-Dome 6 Classic
-                <br>
-                <input type="checkbox" value="flat">SingleRail Bituminas
-                <br>
-                <input type="checkbox" value="pitch1">SingleRail Čerpės
-                <br>
-                <input type="checkbox" value="pitch1">SingleRail Siūlės danga
-                <br>
-                <input type="checkbox" value="pitch1-2">SpeedRail plienas
-                <br>
-                <input type="checkbox" value="pitch2">SolidRail Čerpės
-                <br>
-                <input type="checkbox" value="pitch2">SolidRail siulės danga
-                <br>
-                <input type="checkbox" value="pitch2">SolidRail plienas
+                <div id="systemOptions">
+                    <div class="system-material" id="domeExpress">
+                        <input type="checkbox" value="flat">D-Dome 6 Xpress
+                    </div>
+                    <div class="system-material" id="dome15">
+                        <input type="checkbox" value="flat">D-Dome 6.15
+                    </div>
+                    <div class="system-material" id="domeClassic">
+                        <input type="checkbox" value="flat">D-Dome 6 Classic
+                    </div>
+                    <div class="system-material" id="singleBituminas">
+                        <input type="checkbox" value="flat">SingleRail Bituminas
+                    </div>
+                    <div class="system-material" id="singleCerpes">
+                        <input type="checkbox" value="pitch1">SingleRail 4.30 čerpės
+                    </div>
+                    <div class="system-material" id="singleSiules">
+                        <input type="checkbox" value="pitch1">SingleRail 4.30 siūlės danga
+                    </div>
+                    <div class="system-material" id="speedPlienas">
+                        <input type="checkbox" value="pitch1-2">SpeedRail 4.30 plienas
+                    </div>
+                    <div class="system-material" id="solidCerpes">
+                        <input type="checkbox" value="pitch2">SolidRail 4.30R čerpės
+                    </div>
+                    <div class="system-material" id="solidSiules">
+                        <input type="checkbox" value="pitch2">SolidRail 4.30R siulės danga
+                    </div>
+                    <div class="system-material" id="SolidPlienas">
+                        <input type="checkbox" value="pitch2">SolidRail 4.30R plienas
+                    </div>
+                </div>
+
                 <h4>Montavimo stilius</h4>
                 <input type="checkbox">Panelės portretu
                 <br>
@@ -159,7 +195,9 @@
                 <input type="checkbox">Taip
                 <input type="checkbox">Ne
                 <br>
-                <a href="#design">Testi</a>
+                <br>
+                <button id="atgalDizainoPasirinktys">Atgal</button>
+                <button id="testiDizainoPasirinktys">Testi</button>
             </section>
         </div>
 
