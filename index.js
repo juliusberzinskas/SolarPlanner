@@ -41,10 +41,167 @@ async function initMap() {
         map,
       });
       a++;
-
-
     }
   });
 }
 
-initMap();
+function hideAllSections() {
+  document.getElementById('naujasProjektas').style.display = 'none';
+  document.getElementById('stogoPasirinktys').style.display = 'none';
+  document.getElementById('moduliuPasirinktys').style.display = 'none';
+  document.getElementById('dizainoPasirinktys').style.display = 'none';
+}
+
+function showSection(sectionId) {
+  hideAllSections();
+  document.getElementById(sectionId).style.display = 'block';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize map
+  initMap();
+
+  // Initially hide all sections
+  hideAllSections();
+
+  hideAllModuleOptions();
+  showModuleOptionsForManufacturer(document.getElementById('manufacturerSelect').value);
+
+  // pati pradžia kai ieinam i puslapi
+  document.getElementById('createNewProject').addEventListener('click', function() {
+    document.getElementById('initialOptions').style.display = 'none';
+    showSection('naujasProjektas');
+  });
+
+  document.getElementById('viewSavedProjects').addEventListener('click', function() {
+    alert('Saved Projects functionality will be implemented soon.');
+  });
+
+  // Button "Testi" event listeners
+document.getElementById('testiNaujasProjektas').addEventListener('click', function() {
+  showSection('stogoPasirinktys');
+});
+
+document.getElementById('testiStogoPasirinktys').addEventListener('click', function() {
+  showSection('moduliuPasirinktys');
+});
+
+document.getElementById('testiModuliuPasirinktys').addEventListener('click', function() {
+  showSection('dizainoPasirinktys');
+});
+
+  // Button "Atgal" event listeners
+document.getElementById('atgalStogoPasirinktys').addEventListener('click', function() {
+  showSection('naujasProjektas');
+});
+
+document.getElementById('atgalModuliuPasirinktys').addEventListener('click', function() {
+  showSection('stogoPasirinktys');
+});
+
+document.getElementById('atgalDizainoPasirinktys').addEventListener('click', function() {
+  showSection('moduliuPasirinktys');
+});
+
+// plokscias stogas pasirinktis
+document.getElementById('flatRoof').addEventListener('change', function() {
+  // If 'Plokščias Stogas' is selected, show only 'Bituminė danga'
+  if (this.checked) {
+      // Hide all roof materials
+      document.querySelectorAll('.roof-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      // Show only 'Bituminė danga'
+      document.getElementById('bitumineDanga').style.display = 'block';
+  }
+});
+
+// vienslaitis stogas pasirinktis
+document.getElementById('pitchRoof1').addEventListener('change', function() {
+  if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll('.roof-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      document.getElementById('cerpes').style.display = 'block';
+      document.getElementById('siferineDanga').style.display = 'block';
+      document.getElementById('lankstinisPlienas').style.display = 'block';
+  }
+});
+
+// dvislaitis stogas pasirinktis
+document.getElementById('pitchRoof2').addEventListener('change', function() {
+  if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll('.roof-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      document.getElementById('cerpes').style.display = 'block';
+      document.getElementById('siferineDanga').style.display = 'block';
+      document.getElementById('lankstinisPlienas').style.display = 'block';
+  }
+});
+
+// moduliu pasirinktys
+document.getElementById('manufacturerSelect').addEventListener('change', function() {
+  var selectedManufacturer = this.value;
+  hideAllModuleOptions();
+  showModuleOptionsForManufacturer(selectedManufacturer);
+});
+
+function hideAllModuleOptions() {
+  document.querySelectorAll('#moduleSelect optgroup').forEach(function(optgroup) {
+      optgroup.style.display = 'none';
+  });
+}
+
+function showModuleOptionsForManufacturer(manufacturer) {
+  var optgroupId = manufacturer + 'Options';
+  var optgroup = document.getElementById(optgroupId);
+  if (optgroup) {
+      optgroup.style.display = 'block';
+  }
+}
+
+// sistemos pasirinktis
+document.getElementById('flatRoof').addEventListener('change', function() {
+  if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll('.system-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      document.getElementById('domeExpress').style.display = 'block';
+      document.getElementById('dome15').style.display = 'block';
+      document.getElementById('domeClassic').style.display = 'block';
+      document.getElementById('singleBituminas').style.display = 'block';
+  }
+});
+
+document.getElementById('pitchRoof1').addEventListener('change', function() {
+  if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll('.system-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      document.getElementById('singleCerpes').style.display = 'block';
+      document.getElementById('singleSiules').style.display = 'block';
+      document.getElementById('speedPlienas').style.display = 'block';
+  }
+});
+
+document.getElementById('pitchRoof2').addEventListener('change', function() {
+  if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll('.system-material').forEach(function(element) {
+          element.style.display = 'none';
+      });
+      document.getElementById('speedPlienas').style.display = 'block';
+      document.getElementById('solidCerpes').style.display = 'block';
+      document.getElementById('solidSiules').style.display = 'block';
+      document.getElementById('SolidPlienas').style.display = 'block';
+  }
+});
+  // Initially hide all sections except the first
+hideAllSections();
+showSection('naujasProjektas');
+});
