@@ -3,6 +3,12 @@ body{
     background-size: 100%;
 }
 
+#logo-container{
+  height: 20rem;
+  box-shadow: -18px 16px 11px -7px rgba(0,0,0,0.75);
+    -webkit-box-shadow: -18px 16px 11px -7px rgba(0,0,0,0.75);
+    -moz-box-shadow: -18px 16px 11px -7px rgba(0,0,0,0.75);
+}
 body {
     display: flex;
     align-items: center;
@@ -13,28 +19,30 @@ body {
   }
 
   .login-container {
-    font-family: 'Oswald', sans-serif;
-    padding: 30px;
-    border-radius: 8px;
-    width: 500px;
+    font-family: 'Oswald';
+    padding: 3rem;
     background-color: white;
-
+    justify-content: center;
+    box-shadow: -1px 2px 67px 0px rgba(0,0,0,0.75);
+    -webkit-box-shadow: -1px 2px 67px 0px rgba(0,0,0,0.75);
+    -moz-box-shadow: -1px 2px 67px 0px rgba(0,0,0,0.75);
   }
 
   .login-container h3 {
-    font-size: 30px;
-    font-weight: 300;
-    font-style: bold;
-    padding: 0;
+    font-size: 55px;
+    font-weight: 40rem;
+    text-align: left;
     margin: 0;
+    padding: 0;
+
   }
 
   .login-container h4{
     font-size: 20px;
-    font-weight: 10;
+    font-weight: 1;
     color: gray;
-    padding: 0;
-    margin: 0;
+    padding: 0rem; 
+    text-align: left;
   }
 
   .login-form {
@@ -43,40 +51,64 @@ body {
   }
 
   .form-group {
-    margin-bottom: 15px;
+
   }
+  
 
   .form-group label {
     display: block;
-    margin-bottom: 5px;
+    margin-bottom: 15px;
     font-weight: bold;
   }
 
   .form-group input {
-    color: white;
-    width: 100%;
-    padding: 8px;
+    color: black;
+    width: 80%;
+    padding: 0;
     background: none;
     border-top: none;
     border-right: none;
     border-left: none;
     border-bottom: 0.1px solid gray;
   }
+  .form-group input::placeholder {
+    font-family: 'Oswald';
+    font-size: 15px;
+    font-weight: 10;
+  }
 
   .form-group button {
-    background-color: white;
-    color: black;
-    padding: 10px;
-    border: 2px solid #4caf50;
+    font-family: 'Oswald';
+    font-size: 12px;
+    color: #fff;
+    background: linear-gradient(90deg, #0066CC 14%, #469eb0 100%);
+    padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+    border: none;
+    box-shadow: rgba(0, 0, 0, 0.2) 0px 12px 28px 0px, rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.05) 0px 0px 0px 1px inset;
+    border-radius: 1px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     cursor: pointer;
-    border-radius: 2px;
-    
+    transition: 0.5s;
+    margin-top: 1rem;
+    margin-bottom: 1rem;
   }
 
   .form-group button:hover {
-    
+    color: #ffffff;
+    border: none;
+    padding: 0.5rem 8.3rem 0.5rem 0.5rem;
+    transition: 0.5s;
   }
 
   .login-container h2{
     color: white;
   }
+
+.login-container a{
+  margin-top: 30px;
+  font-weight: 10;
+  font-size: 15px; 
+  color: black;
+}
