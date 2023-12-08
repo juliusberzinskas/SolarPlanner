@@ -19,18 +19,22 @@
         <button id="viewSavedProjects">Išsaugoti projektai</button></div>
     </div>
 
-<header class="main-header">
-    <nav class="main-nav">
-        <ul>
-            <li><a href="#dashboard">Prietaisų skydelis</a></li>
-            <li><a href="#project">Projektas</a></li>
-            <li><a href="#roof">Stogas</a></li>
-            <li><a href="#panels">Moduliai</a></li>
-            <li><a href="#design">Dizainas-Sistema</a></li>
-            <li><a href="#summary">Suvestinė</a></li>
-        </ul>
-    </nav>
-</header>
+    <div class="main-header">
+        <div class="logo">
+            <img src="images/logo2.png" alt="">
+        </div>
+        
+        <div class="main-nav">    
+                <ul  class="progressbar">
+                <!--<li><a href="#dashboard">Prietaisų skydelis</a></li>-->
+                    <li class="circle active"><a href="#project">Projektas</a></li>
+                    <li class="circle"><a href="#roof">Stogas</a></li>
+                    <li class="circle" ><a href="#panels">Moduliai</a></li>
+                    <li class="circle" ><a href="#design">Dizainas-Sistema</a></li>
+                    <li class="circle"><a href="#summary">Suvestinė</a></li>
+                </ul>
+        </div>
+    </div>
 
 <main>
     <div class="left-column">
@@ -50,7 +54,7 @@
                 <input type="text">
                 <i>Telefono numeris</i>
                 <input type="text">
-                <button id="testiNaujasProjektas">Testi</button>
+                <button class="btn next" id="testiNaujasProjektas">Testi</button>
             </section>
         </div>    
 
@@ -88,10 +92,10 @@
                 <input type="checkbox" value="pitch2">&#62; 25°
                 <br>
                 <br>
-                <button id="atgalStogoPasirinktys">Atgal</button>
-                <button id="testiStogoPasirinktys">Testi</button>
+                <button class="btn prev" id="atgalStogoPasirinktys">Atgal</button>
+                <button class="btn next" id="testiStogoPasirinktys">Testi</button>
             </section>
-        </div>
+      </div>
 
         <div id="moduliuPasirinktys">
             <section class="new-panels">
@@ -134,8 +138,8 @@
                 <i>Plotis</i>
                 <input type="text">
                 <br>
-                <button id="atgalModuliuPasirinktys">Atgal</button>
-                <button id="testiModuliuPasirinktys">Testi</button>
+                <button class="btn prev"  id="atgalModuliuPasirinktys">Atgal</button>
+                <button class="btn next"  id="testiModuliuPasirinktys">Testi</button>
             </section>
         </div>
 
@@ -199,13 +203,13 @@
                 <input type="checkbox">Ne
                 <br>
                 <br>
-                <button id="atgalDizainoPasirinktys">Atgal</button>
-                <button id="testiDizainoPasirinktys">Testi</button>
+                <button class="btn prev" id="atgalDizainoPasirinktys">Atgal</button>
+                <button  class="btn next"id="testiDizainoPasirinktys">Testi</button>
             </section>
         </div>
 
     </div>
-
+ 
     <section id="map">
         <h1>Mano Žemėlapis</h1>
     </section>
