@@ -1,3 +1,4 @@
+var map = null;// globalus dinaminis zemelapis
 async function initMap() {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html'o diva
 
@@ -5,7 +6,7 @@ async function initMap() {
 //issicallinam reikalinga biblioteka
   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
-  const map = new google.maps.Map(document.getElementById("map"), {
+  map = new google.maps.Map(document.getElementById("map"), {
     //sukuriam nauja zemelapio objekta, pirmas parametras yra html containeris kuriame ir bus
     //pats zemelapis.
     zoom: 4, //mazdaug kiek prisitraukes prie musu zemelapio centro
@@ -55,8 +56,32 @@ input.addEventListener("keydown", function (e) {
   }
 });
 
-function validate(e) { // NEPABAIGTA, f-ja kuri prizoomina 
-  console.log(e.target.value);
+function validate(e) { //f-ja kuri prizoomina 
+  var geocoder = new google.maps.Geocoder();
+  var address = e.target.value;
+  
+  geocoder.geocode( { 'address': address}, function(results, status) {
+  
+    if (status == google.maps.GeocoderStatus.OK) {
+      input.style.borderColor = "#ddd";
+      var latitude = results[0].geometry.location.lat(); // Gaunamos koordinates
+      var longitude = results[0].geometry.location.lng(); // Gaunamos koordinates
+      const myLatlng = { lat: latitude, lng: longitude };
+
+      map = new google.maps.Map(document.getElementById("map"), {
+        zoom: 17, //mazdaug kiek prisitraukes prie musu zemelapio centro
+        center: myLatlng, //galima centra arba sitaip pasiduot kaip maza objektuka arba tiesiog atskirai lat: x, lat: y
+      });
+      new google.maps.Marker({
+        //sukuria pati objekta - markeri
+        position: myLatlng,
+        map,
+      });
+    } else {
+      console.log("Netinkamas adresas");
+      input.style.borderColor = "RED";  // Nuspalvina raudonai jei adresas yra netinkamas
+    }
+  }); 
 }
 //================================================================
 
