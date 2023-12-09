@@ -45,6 +45,65 @@ async function initMap() {
   });
 }
 
+//================================================================
+//==========================update google map=====================
+const input = document.querySelector("input");
+
+input.addEventListener("keydown", function (e) {
+  if (e.code === "Enter") {  //paspaudus enter iskviecia f-ja kad prizoomintu 
+      validate(e);
+  }
+});
+
+function validate(e) { // NEPABAIGTA, f-ja kuri prizoomina 
+  console.log(e.target.value);
+}
+//================================================================
+
+
+//======================Progress Bar==================================
+
+const progress_bar = document.getElementById("progressbar");
+const next = document.getElementsByClassName("next");
+const previous = document.getElementsByClassName("prev");
+const circle = document.querySelectorAll(".circle");
+
+let current_active = 1; //dabartinis burbulas
+
+function update_prograss_bar() { //uždeda papildoma klase circle
+  circle.forEach((element) => element.className = "circle");
+  for (let i = 0; i != current_active; i++){
+    circle[i].classList.add("active");
+    for (let j = 0; j < i; j++){
+      circle[j].classList.add("done");
+    }
+  }
+};
+
+var myFunction_next = function() { // funkcija kuri padidina numeriuka, kai spaudziame testi
+  if(current_active != 4){ //PAKEISTI I "circle.length" KAI BUS SUVESTINES LAPAS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    current_active++;
+    update_prograss_bar();
+  }
+}; 
+var myFunction_prev = function() { // f-ja sumazina numeri, kai spaudziame atgal
+  if(current_active != 1){
+    current_active--;
+    update_prograss_bar();
+  }
+};
+
+
+for (var i = 0; i < next.length; i++) { 
+  next[i].addEventListener('click', myFunction_next, false);
+}
+
+for (var i = 0; i < previous.length; i++) {
+  previous[i].addEventListener('click', myFunction_prev, false);
+}
+//=================================================================
+
+
 function hideAllSections() {
   document.getElementById('naujasProjektas').style.display = 'none';
   document.getElementById('stogoPasirinktys').style.display = 'none';

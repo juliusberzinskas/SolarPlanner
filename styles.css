@@ -133,9 +133,9 @@ body {
       border-color: #469eb0;
       background-color: #469eb0;
       }
-    /*.progressbar li.active + li::after{
+    .progressbar li.active.done + li::after{
       background-color: aquamarine;
-    }*/
+    }
 
 .circle a {
 font-size: 12px;
