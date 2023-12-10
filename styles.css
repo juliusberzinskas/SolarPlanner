@@ -58,7 +58,8 @@ body {
     flex-direction: column;
     min-height: 100%;
   }
-  /*Progress bar */
+  
+  /*====================Progress bar=================================== */
 *{
     box-sizing: border-box;
 }
@@ -103,19 +104,19 @@ body {
     width: 25px;
     height: 25px;
     line-height: 25px;
-    border: 2px solid #ddd;
+    border: 2px solid #fff;
     display: block;
     text-align: center;
     margin: 0 auto 10px auto;
     border-radius: 50%;
-    background-color: #ddd  ;
+    background-color: #fff  ;
     } 
     .circle::after{
       content: "";
       position: absolute;
       width: 100%;
       height: 2px;
-      background-color: #ddd;
+      background-color: #fff;
       top:15px;
       left: -50%;
       z-index: -1;
@@ -127,14 +128,14 @@ body {
     }
 
     .circle.active{
-      color: #ddd;
+      color: #fff;
     }
     .circle.active::before{
       border-color: #469eb0;
       background-color: #469eb0;
       }
     .progressbar li.active.done + li::after{
-      background-color: aquamarine;
+      background-color: #469eb0;;
     }
 
 .circle a {
@@ -142,24 +143,39 @@ font-size: 12px;
   color: #ddd ;
     text-decoration: none;
 }
-
+/*=======================================================================*/
+/*===================Įrankių juosta========================================*/
 
 .btn{
-  font-size: 14px;
+  font-size: 15px;
   color: #fff;
   background: linear-gradient(90deg, #0066CC 14%, #469eb0 100%);
-  padding: 0.5rem 0.5rem 0.5rem 0.5rem;
+  padding: 0.5rem 2rem 0.5rem 2rem;
   border: none;
   box-shadow: rgba(0, 0, 0, 0.2) 0px 12px 28px 0px, rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.05) 0px 0px 0px 1px inset;
   border-radius: 1px;
-
   flex-direction: row;
   align-items: center;
   cursor: pointer;
   transition: 0.5s;
+  font-family: 'Oswald';
+
+}
+.btn.next{
+  position: absolute;
+  bottom: 60px;
+  left: 250px;
+
+}
+.btn.prev{
+  position: absolute;
+  bottom: 60px;
+  left: 20px;
+  color: #0066CC;
+  background: #fff;
+  border-color: #0066CC ;
 }
 
-/* */
 main {
     display: flex;
     flex-direction: row;
@@ -172,27 +188,82 @@ main {
     padding: 20px;
     background: #fff;
 }
-
+.new-project, .new-roof, .new-panels, .new-system {
+    background: #fff;
+    margin-bottom: 10px;
+}
 #map {
-    flex: 3;
+    flex: 4;
     height: 100%;
 }
 
-input[type="text"], select {
+input[type="text"],input[type="number"] {
     display: block;
-    width: 100%;
+    width: 90%;
     padding: 10px;
     margin-bottom: 10px;
     border-radius: 5px;
-    border: 1px solid #ddd;
+    border: 1px solid #002247;
+    font-family: 'Oswald';
+}
+/* panaikina input number rodykle */
+input::-webkit-outer-spin-button, 
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.new-panels select{
+  display: block;
+  width: 90%;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 5px;
+  border: 1px solid #002247;
+  font-family: 'Oswald';
+  font-size: 16px;
 }
 
-.new-project, .new-roof, .new-panels, .new-system {
-    background: #fff;
-    margin-bottom: 20px;
+.step-title{
+  margin: 0;
+  margin-bottom: 1rem;
+  text-align: center;
+  font-size: 1.3rem;
 }
 
-.new-project h3, .new-roof h3, .new-panels h3, .new-system h3 {
-    color: #333;
+.step-title-header{
+  margin: 0;
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  text-align: left;
+  padding-top: 10px;
+  font-size: 1rem;
+  display: block;
+  width: 100%;
 }
- 
+
+.form-group{
+  display: flex;
+  flex-direction: column;
+  margin-top: .15rem ;
+  gap: .15rem;
+}
+
+.form-group:last-child{
+  margin: 0;
+}
+
+.form-group >label{
+  font-weight: bold;
+  font-size: 1rem;
+  color: #333;
+  padding-left: 5px;
+}
+#stogoNuolydis25 {
+  margin-left: 17%;
+}
+#stogoFormaPolig,#panelesGulsciai,#thermTarp20,#thermTarp40,#thermTarp90,#thermTarp120 {
+  margin-left: 10%;
+}
+#pazKliut{
+  margin-left: 13%;
+}

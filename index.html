@@ -40,74 +40,77 @@
     <div class="left-column">
         <div id="naujasProjektas">
             <section class="new-project">
-                <h3>NAUJAS PROJEKTAS</h3>
-                <h4>VIETA</h4>
-                <i>Adresas</i>
+                <h3 class ="step-title">NAUJAS PROJEKTAS</h3>
+                <h4 class="step-title-header">VIETA</h4>
+                <label for="adresas">Adresas</label>
+                <input type="text" name="Adresas" id="adresas" placeholder="Gatvė, namo numeris, miestas">
+                <h4 class="step-title-header">PROJEKTAS</h4>
+                <label for="projektoPavadinimas">Pavadinimas</label>
+                <input type="text" name="Projekto pavadinimas" id="projektoPavadinimas">
+                <label for="projektoDizaineris">Dizaineris</label>
                 <input type="text">
-                <h4>Projektas</h4>
-                <i>Projekto pavadinimas</i>
-                <input type="text">
-                <i>Projekto dizaineris</i>
-                <input type="text">
-                <h4>Užsakovas</h4>
-                <i>Užsakovo vardas</i>
-                <input type="text">
-                <i>Telefono numeris</i>
-                <input type="text">
-                <button class="btn next" id="testiNaujasProjektas">Testi</button>
+                <h4 class="step-title-header">KLIENTAS</h4>
+                <label for="klientoVardas">Vardas</label>
+                <input type="text" name="Kliento vardas" id="klientoVardas">
+                <label for="telefonoNr">Telefono numeris</label>
+                <input type="number" name="Telefono numeris" id="telefonoNr">
+                <button class="btn next" id="testiNaujasProjektas">Tęsti</button>
             </section>
         </div>    
 
         <div id="stogoPasirinktys">
             <section class="new-roof">
-                <h3>STOGO PASIRINKTYS</h3>
-                <h4>Stogas</h4>
-                <input type="checkbox" id="flatRoof">Plokščias Stogas
+                <h3 class ="step-title">STOGO PASIRINKTYS</h3>
+                <h4 class="step-title-header">STOGAS</h4>
+                <input type="checkbox" id="flatRoof"><label for="stogasPlokscias"> Plokščias Stogas</label>
                 <br>
-                <input type="checkbox" id="pitchRoof1">Vienšlaitis Stogas
+                <input type="checkbox" id="pitchRoof1"><label for="stogasVienslaitis"> Vienšlaitis Stogas</label>
                 <br>
-                <input type="checkbox" id="pitchRoof2">Dvišlaitis Stogas
-                <h4>Stogo danga</h4>
+                <input type="checkbox" id="pitchRoof2"> <label for="stogasDvislaitis"> Dvišlaitis Stogas</label>
+                <h4 class="step-title-header">STOGO DANGA</h4>
                 <div id="roofOptions">
                     <div class="roof-material" id="bitumineDanga">
-                        <input type="checkbox"> Bituminė danga
+                        <input type="checkbox"> <label for="dangaBitumine"> Bituminė danga</label>
                     </div>
                     <div class="roof-material" id="cerpes">
-                        <input type="checkbox"> Čerpės
+                        <input type="checkbox"> <label for="dangaCerpes"> Čerpės</label>
                     </div>
                     <div class="roof-material" id="siferineDanga">
-                        <input type="checkbox"> Šiferinė danga
+                        <input type="checkbox"> <label for="dangaSiferine"> Šiferinė danga</label>
                     </div>
                     <div class="roof-material" id="lankstinisPlienas">
-                        <input type="checkbox"> Lakštinis plienas
+                        <input type="checkbox"> <label for="dangaPlienas"> Lakštinis plienas</label>
                     </div>
                 </div>
-                <h4>Stogo forma</h4>
-                <input type="checkbox">Kvadratas
-                <input type="checkbox">Poligonas
-                <h4>Pastato aukštis</h4>
-                <input type="text">
-                <h4>Stogo nuolydis</h4>
-                <input type="checkbox" value="pitch1">&#60; 20°
-                <input type="checkbox" value="pitch2">&#62; 25°
+                <h4 class="step-title-header">STOGO FORMA</h4>
+                <input type="checkbox"><label for="formaKvadratas"> Kvadratas   </label> 
+                <input type="checkbox"id="stogoFormaPolig"><label for="formaPoligonas" > Poligonas</label>   
+                
+                <h4 class="step-title-header">STOGO NUOLYDIS</h4>
+                <input type="checkbox" value="pitch1"><label for="nuolydis20"> &#60; 20°</label> 
+                <input type="checkbox" value="pitch2" id="stogoNuolydis25"><label for="nuolydis25"> &#62; 25°</label> 
+                <h4 class="step-title-header">PASTATAS</h4>
+                <label for="pastatoAukstis">Pastato aukštis</label>
+                <input type="number" name="Pastato aukštis" id="pastatoAukstis">
                 <br>
                 <br>
-                <button class="btn prev" id="atgalStogoPasirinktys">Atgal</button>
-                <button class="btn next" id="testiStogoPasirinktys">Testi</button>
+                <br>
+                <br>
+                <button class="btn prev" id="atgalStogoPasirinktys">Grįžti</button>
+                <button class="btn next" id="testiStogoPasirinktys">Tęsti</button>
             </section>
       </div>
 
         <div id="moduliuPasirinktys">
             <section class="new-panels">
-                <h3>MODULIU PASIRINKTYS</h3>
-                <h4>MODULIAI</h4>
+                <h3 class ="step-title">MODULIU PASIRINKTYS</h3>
+                <h4 class="step-title-header">MODULIAI</h4>
                 <select id="manufacturerSelect">
                     <option value="trina">Trina Solar</option>
                     <option value="jinko">Jinko</option>
                     <option value="JA-solar">JA Solar</option>
                 </select>
-                <i>Modulio tipas</i>
-
+                <h4 class="step-title-header">MODULIO TIPAS</h4>
                 <select id="moduleSelect">
                     <optgroup label="Trina Solar" id="trinaOptions">  
                         <option>Vertex S 400W DE09C.07</option>
@@ -133,78 +136,79 @@
                         <option>JAM60S20 MR 365W</option>
                     </optgroup>
                 </select>
-                <i>Ilgis</i>
-                <input type="text">
-                <i>Plotis</i>
-                <input type="text">
+                <h4 class="step-title-header">ILGIS</h4>
+                <input type="number" name="ModulioIlgis" id="moduliaiIlgis">
+                <h4 class="step-title-header">PLOTIS</h4>
+                <input type="number" name="ModulioPlotis" id="moduliaiPlotis">
                 <br>
-                <button class="btn prev"  id="atgalModuliuPasirinktys">Atgal</button>
-                <button class="btn next"  id="testiModuliuPasirinktys">Testi</button>
+                <button class="btn prev"  id="atgalModuliuPasirinktys">Grįžti</button>
+                <button class="btn next"  id="testiModuliuPasirinktys">Tęsti</button>
             </section>
         </div>
 
         <div id="dizainoPasirinktys">
             <section class="new-system">
-                <h3>DIZAINO PASIRINKTYS</h3>
-                <h4>SYSTEMOS</h4>
+                <h3 class ="step-title">DIZAINO PASIRINKTYS</h3>
+                <h4 class="step-title-header">SISTEMOS</h4>
                 <div id="systemOptions">
                     <div class="system-material" id="domeExpress">
-                        <input type="checkbox" value="flat">D-Dome 6 Xpress
+                        <input type="checkbox" value="flat"><label> D-Dome 6 Xpress</label>
                     </div>
                     <div class="system-material" id="dome15">
-                        <input type="checkbox" value="flat">D-Dome 6.15
+                        <input type="checkbox" value="flat"><label>D-Dome 6.15</label>
                     </div>
                     <div class="system-material" id="domeClassic">
-                        <input type="checkbox" value="flat">D-Dome 6 Classic
+                        <input type="checkbox" value="flat"><label>D-Dome 6 Classic</label>
                     </div>
                     <div class="system-material" id="singleBituminas">
-                        <input type="checkbox" value="flat">SingleRail Bituminas
+                        <input type="checkbox" value="flat"><label >SingleRail Bituminas</label>
                     </div>
                     <div class="system-material" id="singleCerpes">
-                        <input type="checkbox" value="pitch1">SingleRail 4.30 čerpės
+                        <input type="checkbox" value="pitch1"><label >SingleRail 4.30 čerpės</label>
                     </div>
                     <div class="system-material" id="singleSiules">
-                        <input type="checkbox" value="pitch1">SingleRail 4.30 siūlės danga
+                        <input type="checkbox" value="pitch1"><label >SingleRail 4.30 siūlės danga</label>
                     </div>
                     <div class="system-material" id="speedPlienas">
-                        <input type="checkbox" value="pitch1-2">SpeedRail 4.30 plienas
+                        <input type="checkbox" value="pitch1-2"><label >SpeedRail 4.30 plienas</label>
                     </div>
                     <div class="system-material" id="solidCerpes">
-                        <input type="checkbox" value="pitch2">SolidRail 4.30R čerpės
+                        <input type="checkbox" value="pitch2"><label >SolidRail 4.30R čerpės</label>
                     </div>
                     <div class="system-material" id="solidSiules">
-                        <input type="checkbox" value="pitch2">SolidRail 4.30R siulės danga
+                        <input type="checkbox" value="pitch2"><label >SolidRail 4.30R siulės danga</label>
                     </div>
                     <div class="system-material" id="SolidPlienas">
-                        <input type="checkbox" value="pitch2">SolidRail 4.30R plienas
+                        <input type="checkbox" value="pitch2"><label >SolidRail 4.30R plienas</label>
                     </div>
                 </div>
 
-                <h4>Montavimo stilius</h4>
-                <input type="checkbox">Panelės portretu
+                <h4 class="step-title-header">MONTAVIMO STILIUS</h4>
+                <input type="checkbox"><label> Panelės portretu</label>
+                <input type="checkbox" id="panelesGulsciai"><label> Panelės gulščiai </label>
+           
+                <h4 class="step-title-header">HORIZONTALUS ATSKIRIMAS</h4>
+                <label for="termoTarpas">Thermo tarpas</label>
                 <br>
-                <input type="checkbox">Panelės gulščiai
+                <input type="checkbox" value="gap"><label for="termoTarpas15"> 15cm</label> 
+                <input type="checkbox" value="gap" id="thermTarp20"><label for="termoTarpas20"> 20cm</label>  
+                <input type="checkbox" value="gap"id="thermTarp40"><label for="termoTarpas40"> 40cm</label> 
+                <h4 class="step-title-header">VERTIKALUS ATSKIRIMAS</h4>
+                <label for="termoTarpas">Thermo tarpas</label>
                 <br>
-                <br>
-                <h4>Horizontalus atskirimas</h4>
-                <i>Thermo tarpas</i>
-                <br>
-                <input type="checkbox" value="gap">15cm
-                <input type="checkbox" value="gap">20cm
-                <input type="checkbox" value="gap">40cm
-                <h4>Verticalus atskirimas</h4>
-                <i>Thermo tarpas</i>
-                <br>
-                <input type="checkbox" value="gap">70cm
-                <input type="checkbox" value="gap">90cm
-                <input type="checkbox" value="gap">120cm
-                <h4>Pažymėti kliūtis brėžinyje</h4>
-                <input type="checkbox">Taip
-                <input type="checkbox">Ne
+                <input type="checkbox" value="gap"><label for="termoTarpas70"> 70cm</label>
+                <input type="checkbox" value="gap" id="thermTarp90"><label for="termoTarpas90"> 90cm</label>
+                <input type="checkbox" value="gap" id="thermTarp120"><label for="termoTarpas120"> 120cm</label>
                 <br>
                 <br>
-                <button class="btn prev" id="atgalDizainoPasirinktys">Atgal</button>
-                <button  class="btn next"id="testiDizainoPasirinktys">Testi</button>
+                <label for="termoTarpas"><b>Pažymėti kliūtis brėžinyje?</b></label>
+                <br>
+                <input type="radio" name="pazymetiKliutis?"><label for="pazymTaip"> Taip</label> 
+                <input type="radio" name="pazymetiKliutis?" id="pazKliut"><label for="pazymNe"> Ne</label> 
+                <br>
+                <br>
+                <button class="btn prev" id="atgalDizainoPasirinktys">Grįžti</button>
+                <button  class="btn next"id="testiDizainoPasirinktys">Tęsti</button>
             </section>
         </div>
 
