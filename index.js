@@ -1,16 +1,17 @@
-var map = null;// globalus dinaminis zemelapis
+var map = null; // globalus dinaminis zemelapis
 async function initMap() {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html'o diva
 
-  const myLatlng = { lat: -25.363, lng: 131.044 }; //klasem paduodam position tokius
-//issicallinam reikalinga biblioteka
+  const myLatlng = { lat: 54.687157, lng: 25.279652 }; //klasem paduodam position tokius
+  //issicallinam reikalinga biblioteka
   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
   map = new google.maps.Map(document.getElementById("map"), {
     //sukuriam nauja zemelapio objekta, pirmas parametras yra html containeris kuriame ir bus
     //pats zemelapis.
-    zoom: 4, //mazdaug kiek prisitraukes prie musu zemelapio centro
+    zoom: 15, //mazdaug kiek prisitraukes prie musu zemelapio centro
     center: myLatlng, //galima centra arba sitaip pasiduot kaip maza objektuka arba tiesiog atskirai lat: x, lat: y
+    mapTypeId: "satellite",
   });
 
   let infoWindow = new google.maps.InfoWindow({
@@ -51,17 +52,18 @@ async function initMap() {
 const input = document.querySelector("input");
 
 input.addEventListener("keydown", function (e) {
-  if (e.code === "Enter") {  //paspaudus enter iskviecia f-ja kad prizoomintu 
-      validate(e);
+  if (e.code === "Enter") {
+    //paspaudus enter iskviecia f-ja kad prizoomintu
+    validate(e);
   }
 });
 
-function validate(e) { //f-ja kuri prizoomina 
+function validate(e) {
+  //f-ja kuri prizoomina
   var geocoder = new google.maps.Geocoder();
   var address = e.target.value;
-  
-  geocoder.geocode( { 'address': address}, function(results, status) {
-  
+
+  geocoder.geocode({ address: address }, function (results, status) {
     if (status == google.maps.GeocoderStatus.OK) {
       input.style.borderColor = "#ddd";
       var latitude = results[0].geometry.location.lat(); // Gaunamos koordinates
@@ -79,12 +81,11 @@ function validate(e) { //f-ja kuri prizoomina
       });
     } else {
       console.log("Netinkamas adresas");
-      input.style.borderColor = "RED";  // Nuspalvina raudonai jei adresas yra netinkamas
+      input.style.borderColor = "RED"; // Nuspalvina raudonai jei adresas yra netinkamas
     }
-  }); 
+  });
 }
 //================================================================
-
 
 //======================Progress Bar==================================
 
@@ -95,53 +96,55 @@ const circle = document.querySelectorAll(".circle");
 
 let current_active = 1; //dabartinis burbulas
 
-function update_prograss_bar() { //uždeda papildoma klase circle
-  circle.forEach((element) => element.className = "circle");
-  for (let i = 0; i != current_active; i++){
+function update_prograss_bar() {
+  //uždeda papildoma klase circle
+  circle.forEach((element) => (element.className = "circle"));
+  for (let i = 0; i != current_active; i++) {
     circle[i].classList.add("active");
-    for (let j = 0; j < i; j++){
+    for (let j = 0; j < i; j++) {
       circle[j].classList.add("done");
     }
   }
-};
+}
 
-var myFunction_next = function() { // funkcija kuri padidina numeriuka, kai spaudziame testi
-  if(current_active != 4){ //PAKEISTI I "circle.length" KAI BUS SUVESTINES LAPAS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+var myFunction_next = function () {
+  // funkcija kuri padidina numeriuka, kai spaudziame testi
+  if (current_active != 4) {
+    //PAKEISTI I "circle.length" KAI BUS SUVESTINES LAPAS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     current_active++;
     update_prograss_bar();
   }
-}; 
-var myFunction_prev = function() { // f-ja sumazina numeri, kai spaudziame atgal
-  if(current_active != 1){
+};
+var myFunction_prev = function () {
+  // f-ja sumazina numeri, kai spaudziame atgal
+  if (current_active != 1) {
     current_active--;
     update_prograss_bar();
   }
 };
 
-
-for (var i = 0; i < next.length; i++) { 
-  next[i].addEventListener('click', myFunction_next, false);
+for (var i = 0; i < next.length; i++) {
+  next[i].addEventListener("click", myFunction_next, false);
 }
 
 for (var i = 0; i < previous.length; i++) {
-  previous[i].addEventListener('click', myFunction_prev, false);
+  previous[i].addEventListener("click", myFunction_prev, false);
 }
 //=================================================================
 
-
 function hideAllSections() {
-  document.getElementById('naujasProjektas').style.display = 'none';
-  document.getElementById('stogoPasirinktys').style.display = 'none';
-  document.getElementById('moduliuPasirinktys').style.display = 'none';
-  document.getElementById('dizainoPasirinktys').style.display = 'none';
+  document.getElementById("naujasProjektas").style.display = "none";
+  document.getElementById("stogoPasirinktys").style.display = "none";
+  document.getElementById("moduliuPasirinktys").style.display = "none";
+  document.getElementById("dizainoPasirinktys").style.display = "none";
 }
 
 function showSection(sectionId) {
   hideAllSections();
-  document.getElementById(sectionId).style.display = 'block';
+  document.getElementById(sectionId).style.display = "block";
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener("DOMContentLoaded", function () {
   // Initialize map
   initMap();
 
@@ -149,143 +152,165 @@ document.addEventListener('DOMContentLoaded', function() {
   hideAllSections();
 
   hideAllModuleOptions();
-  showModuleOptionsForManufacturer(document.getElementById('manufacturerSelect').value);
+  showModuleOptionsForManufacturer(
+    document.getElementById("manufacturerSelect").value
+  );
 
   // pati pradžia kai ieinam i puslapi
-  document.getElementById('createNewProject').addEventListener('click', function() {
-    document.getElementById('initialOptions').style.display = 'none';
-    showSection('naujasProjektas');
-  });
+  document
+    .getElementById("createNewProject")
+    .addEventListener("click", function () {
+      document.getElementById("initialOptions").style.display = "none";
+      showSection("naujasProjektas");
+    });
 
-  document.getElementById('viewSavedProjects').addEventListener('click', function() {
-    alert('Saved Projects functionality will be implemented soon.');
-  });
+  document
+    .getElementById("viewSavedProjects")
+    .addEventListener("click", function () {
+      alert("Saved Projects functionality will be implemented soon.");
+    });
 
   // Button "Testi" event listeners
-document.getElementById('testiNaujasProjektas').addEventListener('click', function() {
-  showSection('stogoPasirinktys');
-});
+  document
+    .getElementById("testiNaujasProjektas")
+    .addEventListener("click", function () {
+      showSection("stogoPasirinktys");
+    });
 
-document.getElementById('testiStogoPasirinktys').addEventListener('click', function() {
-  showSection('moduliuPasirinktys');
-});
+  document
+    .getElementById("testiStogoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("moduliuPasirinktys");
+    });
 
-document.getElementById('testiModuliuPasirinktys').addEventListener('click', function() {
-  showSection('dizainoPasirinktys');
-});
+  document
+    .getElementById("testiModuliuPasirinktys")
+    .addEventListener("click", function () {
+      showSection("dizainoPasirinktys");
+    });
 
   // Button "Atgal" event listeners
-document.getElementById('atgalStogoPasirinktys').addEventListener('click', function() {
-  showSection('naujasProjektas');
-});
+  document
+    .getElementById("atgalStogoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("naujasProjektas");
+    });
 
-document.getElementById('atgalModuliuPasirinktys').addEventListener('click', function() {
-  showSection('stogoPasirinktys');
-});
+  document
+    .getElementById("atgalModuliuPasirinktys")
+    .addEventListener("click", function () {
+      showSection("stogoPasirinktys");
+    });
 
-document.getElementById('atgalDizainoPasirinktys').addEventListener('click', function() {
-  showSection('moduliuPasirinktys');
-});
+  document
+    .getElementById("atgalDizainoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("moduliuPasirinktys");
+    });
 
-// plokscias stogas pasirinktis
-document.getElementById('flatRoof').addEventListener('change', function() {
-  // If 'Plokščias Stogas' is selected, show only 'Bituminė danga'
-  if (this.checked) {
+  // plokscias stogas pasirinktis
+  document.getElementById("flatRoof").addEventListener("change", function () {
+    // If 'Plokščias Stogas' is selected, show only 'Bituminė danga'
+    if (this.checked) {
       // Hide all roof materials
-      document.querySelectorAll('.roof-material').forEach(function(element) {
-          element.style.display = 'none';
+      document.querySelectorAll(".roof-material").forEach(function (element) {
+        element.style.display = "none";
       });
       // Show only 'Bituminė danga'
-      document.getElementById('bitumineDanga').style.display = 'block';
-  }
-});
-
-// vienslaitis stogas pasirinktis
-document.getElementById('pitchRoof1').addEventListener('change', function() {
-  if (this.checked) {
-      // si eilute paslepia viska
-      document.querySelectorAll('.roof-material').forEach(function(element) {
-          element.style.display = 'none';
-      });
-      document.getElementById('cerpes').style.display = 'block';
-      document.getElementById('siferineDanga').style.display = 'block';
-      document.getElementById('lankstinisPlienas').style.display = 'block';
-  }
-});
-
-// dvislaitis stogas pasirinktis
-document.getElementById('pitchRoof2').addEventListener('change', function() {
-  if (this.checked) {
-      // si eilute paslepia viska
-      document.querySelectorAll('.roof-material').forEach(function(element) {
-          element.style.display = 'none';
-      });
-      document.getElementById('cerpes').style.display = 'block';
-      document.getElementById('siferineDanga').style.display = 'block';
-      document.getElementById('lankstinisPlienas').style.display = 'block';
-  }
-});
-
-// moduliu pasirinktys
-document.getElementById('manufacturerSelect').addEventListener('change', function() {
-  var selectedManufacturer = this.value;
-  hideAllModuleOptions();
-  showModuleOptionsForManufacturer(selectedManufacturer);
-});
-
-function hideAllModuleOptions() {
-  document.querySelectorAll('#moduleSelect optgroup').forEach(function(optgroup) {
-      optgroup.style.display = 'none';
+      document.getElementById("bitumineDanga").style.display = "block";
+    }
   });
-}
 
-function showModuleOptionsForManufacturer(manufacturer) {
-  var optgroupId = manufacturer + 'Options';
-  var optgroup = document.getElementById(optgroupId);
-  if (optgroup) {
-      optgroup.style.display = 'block';
-  }
-}
-
-// sistemos pasirinktis
-document.getElementById('flatRoof').addEventListener('change', function() {
-  if (this.checked) {
+  // vienslaitis stogas pasirinktis
+  document.getElementById("pitchRoof1").addEventListener("change", function () {
+    if (this.checked) {
       // si eilute paslepia viska
-      document.querySelectorAll('.system-material').forEach(function(element) {
-          element.style.display = 'none';
+      document.querySelectorAll(".roof-material").forEach(function (element) {
+        element.style.display = "none";
       });
-      document.getElementById('domeExpress').style.display = 'block';
-      document.getElementById('dome15').style.display = 'block';
-      document.getElementById('domeClassic').style.display = 'block';
-      document.getElementById('singleBituminas').style.display = 'block';
-  }
-});
+      document.getElementById("cerpes").style.display = "block";
+      document.getElementById("siferineDanga").style.display = "block";
+      document.getElementById("lankstinisPlienas").style.display = "block";
+    }
+  });
 
-document.getElementById('pitchRoof1').addEventListener('change', function() {
-  if (this.checked) {
+  // dvislaitis stogas pasirinktis
+  document.getElementById("pitchRoof2").addEventListener("change", function () {
+    if (this.checked) {
       // si eilute paslepia viska
-      document.querySelectorAll('.system-material').forEach(function(element) {
-          element.style.display = 'none';
+      document.querySelectorAll(".roof-material").forEach(function (element) {
+        element.style.display = "none";
       });
-      document.getElementById('singleCerpes').style.display = 'block';
-      document.getElementById('singleSiules').style.display = 'block';
-      document.getElementById('speedPlienas').style.display = 'block';
-  }
-});
+      document.getElementById("cerpes").style.display = "block";
+      document.getElementById("siferineDanga").style.display = "block";
+      document.getElementById("lankstinisPlienas").style.display = "block";
+    }
+  });
 
-document.getElementById('pitchRoof2').addEventListener('change', function() {
-  if (this.checked) {
-      // si eilute paslepia viska
-      document.querySelectorAll('.system-material').forEach(function(element) {
-          element.style.display = 'none';
+  // moduliu pasirinktys
+  document
+    .getElementById("manufacturerSelect")
+    .addEventListener("change", function () {
+      var selectedManufacturer = this.value;
+      hideAllModuleOptions();
+      showModuleOptionsForManufacturer(selectedManufacturer);
+    });
+
+  function hideAllModuleOptions() {
+    document
+      .querySelectorAll("#moduleSelect optgroup")
+      .forEach(function (optgroup) {
+        optgroup.style.display = "none";
       });
-      document.getElementById('speedPlienas').style.display = 'block';
-      document.getElementById('solidCerpes').style.display = 'block';
-      document.getElementById('solidSiules').style.display = 'block';
-      document.getElementById('SolidPlienas').style.display = 'block';
   }
-});
+
+  function showModuleOptionsForManufacturer(manufacturer) {
+    var optgroupId = manufacturer + "Options";
+    var optgroup = document.getElementById(optgroupId);
+    if (optgroup) {
+      optgroup.style.display = "block";
+    }
+  }
+
+  // sistemos pasirinktis
+  document.getElementById("flatRoof").addEventListener("change", function () {
+    if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll(".system-material").forEach(function (element) {
+        element.style.display = "none";
+      });
+      document.getElementById("domeExpress").style.display = "block";
+      document.getElementById("dome15").style.display = "block";
+      document.getElementById("domeClassic").style.display = "block";
+      document.getElementById("singleBituminas").style.display = "block";
+    }
+  });
+
+  document.getElementById("pitchRoof1").addEventListener("change", function () {
+    if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll(".system-material").forEach(function (element) {
+        element.style.display = "none";
+      });
+      document.getElementById("singleCerpes").style.display = "block";
+      document.getElementById("singleSiules").style.display = "block";
+      document.getElementById("speedPlienas").style.display = "block";
+    }
+  });
+
+  document.getElementById("pitchRoof2").addEventListener("change", function () {
+    if (this.checked) {
+      // si eilute paslepia viska
+      document.querySelectorAll(".system-material").forEach(function (element) {
+        element.style.display = "none";
+      });
+      document.getElementById("speedPlienas").style.display = "block";
+      document.getElementById("solidCerpes").style.display = "block";
+      document.getElementById("solidSiules").style.display = "block";
+      document.getElementById("SolidPlienas").style.display = "block";
+    }
+  });
   // Initially hide all sections except the first
-hideAllSections();
-showSection('naujasProjektas');
+  hideAllSections();
+  showSection("naujasProjektas");
 });
