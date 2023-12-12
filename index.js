@@ -9,7 +9,7 @@ var markeriai = [];
 var active_marker = null;
 var area = "";
 
-//aktivaus markerio paveiksliukas
+//aktyvaus ir neactyvaus markerio paveiksliukai
 const not_active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
 const active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/green-dot.png";
 //REDAGUOTI NORINT PADIDINT AR SUMAZINTI MARKERIU LIMITA
@@ -130,7 +130,7 @@ function atnaujinti_linijas() {
 
     linijos.addListener("click", (mapsMouseEvent) => {
       infoWindow.close();
-      infoWindow = new google.maps.InfoWindow({ //sukuriamas info langas formos centre ir parasomas formos plotas
+      infoWindow = new google.maps.InfoWindow({ //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
         content: area,
         position: mapsMouseEvent.latLng,
       });
@@ -177,11 +177,11 @@ function validate_address(adresas, callback) {
 
       reset(); //perkraunamas zemelapis
       initMap(myLatlng, 18);
-      callback(true);//grazina boolean
+      callback(true); //sinkronizuojasi su pagrindine funkcija ir grazina boolean
     } else {
       console.log("Netinkamas adresas"); //debug
-      gatves_adresas.style.borderColor = "RED";  // Nuspalvina raudonai jei adresas yra netinkamas
-      callback(false); //grazina boolean
+      gatves_adresas.style.borderColor = "RED";  // Nuspalvina raudonai langeli jei adresas yra netinkamas
+      callback(false); //sinkronizuojasi su pagrindine funkcija ir grazina boolean
     }
   });
 }
