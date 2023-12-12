@@ -1,23 +1,29 @@
 var map = null;// globalus dinaminis zemelapis
+var keyboard_listener = null; //reikalinga lstenerio panaikinimui
 
+//globalios reiksmes
 var koordinaciu_kvadratas = [];
 var linijos;
 let infoWindow;
 var markeriai = [];
+var active_marker = null;
+var area = "";
 
+//aktivaus markerio paveiksliukas
+const not_active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
+const active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/green-dot.png";
 //REDAGUOTI NORINT PADIDINT AR SUMAZINTI MARKERIU LIMITA
 const Markeriu_limitas = 4;
 
 async function initMap(koordinates, zoom_level) {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html"o diva
   //initMap() funkcija kvieciama kiekviena karta norint atnaujint zemelapi, perduodamos koordinates ir zoom lygis
-
   if (koordinates == null || zoom_level == null) {
     //pirmas zemelapio inicializavimas, default
     koordinates = { lat: 55.302, lng: 23.907 };//klasem paduodam position tokius
     zoom_level = 6;
   }
-  //issicallinam reikalinga biblioteka
+  //inicializuojama reikalinga biblioteka
   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
 
   map = new google.maps.Map(document.getElementById("map"), {
@@ -28,36 +34,52 @@ async function initMap(koordinates, zoom_level) {
     mapTypeId: google.maps.MapTypeId.SATELLITE,
   });
 
-  //NEREIKALINGA
-  // let infoWindow = new google.maps.InfoWindow({
-  //   content: "Paspauskite ", //sukurrtas info laukelis
-  //   position: koordinates,
-  // });
-
-  // infoWindow.open(map); //info laukelio inicializavimas
+  //funkcija kuri paspaudus delete panaikina 'active' markeri,
+  //nubraizo naujas linijas ir apskaiciuoja nauja plota
+  keyboard_listener = function (e) {
+    if (e.code === "Delete") {
+      if (active_marker != null) {
+        //panaikinamas markeris is bendro masyvo
+        markeriai.splice(markeriai.indexOf(active_marker), 1);
+        //markeris panaikinamas is zemelapio
+        active_marker.setMap(null);
+        //paskutinis markeris esantis masyve padaromas 'active'
+        active_marker = markeriai[markeriai.length - 1];
+        //atnaujinamas zemelapis
+        atnaujinti_linijas();
+      }
+    }
+  };
+  document.addEventListener('keyup', keyboard_listener);
 
   map.addListener("click", (mapsMouseEvent) => {
     //funkcija, kuri ivyksta paspaudus ant zemelapio
-    // infoWindow.close(); //uzsidaro langelis
-
     if (koordinaciu_kvadratas.length > Markeriu_limitas - 1) {
-      window.alert("Per daug"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
+      window.alert("Markeriu limitas pasiektas"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
       console.log("nededu markerio"); //debug
     } else {
       console.log("dedu markeri"); //debug
       const marker = new google.maps.Marker({
         //paspaudus sukuriamas markeris, kuri galima judinti
         Draggable: true,
+        Icon: not_active_marker_icon,
         position: mapsMouseEvent.latLng,
         map,
       });
-
+      active_marker = marker;
       //pajudinus markeri atnaujinamas zemelapis
-      marker.addListener("dragend", (event) => {
+      marker.addListener("dragend", () => {
+        active_marker = marker;
         atnaujinti_linijas();
       });
 
+      //paspaudunt ant markerio jis pazymimas kaip active
+      marker.addListener("click", () => {
+        active_marker = marker;
+        atnaujinti_linijas();
+      });
       markeriai.push(marker);
+
       atnaujinti_linijas();
     }
   });
@@ -69,6 +91,11 @@ function reset() {
   linijos = null;
   infoWindow = null;
   markeriai = [];
+  active_marker = null;
+  if (keyboard_listener != null)
+    //atidarius zemelapi naudojant nauja adresa, senas listeneris yra panaikinamas, kad nesidubliuotu
+    document.removeEventListener('keyup', keyboard_listener);
+  keyboard_listener = null;
 }
 
 function atnaujinti_linijas() {
@@ -78,11 +105,16 @@ function atnaujinti_linijas() {
     linijos.setMap(null); //panaikinamos senos linijos
   }
 
+  if (infoWindow != null)
+    infoWindow.close();
+
   for (var i = 0; i < markeriai.length; i++) {
     //gaunamos markerio koordinates ir jos idedamos i "koordinaciu_kvadratas" masyva
     const myLatlng = { lat: markeriai[i].position.lat(), lng: markeriai[i].position.lng() };
     koordinaciu_kvadratas.push(myLatlng);
+    markeriai[i].setIcon(not_active_marker_icon);
   }
+  active_marker.setIcon(active_marker_icon);
 
   //nupiesiama juosta jeigu koordinaciu yra 2 arba daugiau
   //uzpildomas plotas tarp liniju jei koordinaciu yra 3 arba daugiau
@@ -95,14 +127,24 @@ function atnaujinti_linijas() {
       fillColor: "green",
       fillOpacity: 0.35,
     });
+
+    linijos.addListener("click", (mapsMouseEvent) => {
+      infoWindow.close();
+      infoWindow = new google.maps.InfoWindow({ //sukuriamas info langas formos centre ir parasomas formos plotas
+        content: area,
+        position: mapsMouseEvent.latLng,
+      });
+
+      infoWindow.open(map);
+    });
     linijos.setMap(map); // forma nupiesiama ant zemelapio
 
     if (koordinaciu_kvadratas.length > 2) {
       //apskaiciuojamas apytikslis formos plotas jei yra 3 linijos arba daugiau
-      var area = String("Plotas: ~" + Math.round(google.maps.geometry.spherical.computeArea(linijos.getPath())) + " m2");
+      area = String("Plotas: ~" + Math.round(google.maps.geometry.spherical.computeArea(linijos.getPath())) + " m2");
 
       var bounds = new google.maps.LatLngBounds()
-      koordinaciu_kvadratas.forEach((e) => bounds.extend(e)); //apskaiciuojamas formos centras
+      koordinaciu_kvadratas.forEach((elementas) => bounds.extend(elementas)); //apskaiciuojamas formos centras
 
       if (infoWindow != null)
         infoWindow.close(); //jei yra, panaikinamas senas info langas
@@ -119,40 +161,33 @@ function atnaujinti_linijas() {
 
 //================================================================
 //==========================update google map=====================
-const input = document.querySelector("input");
+const gatves_adresas = document.getElementById("adresas");
 
-input.addEventListener("keydown", function (e) {
-  if (e.code === "Enter") {
-    //paspaudus enter iskviecia f-ja kad prizoomintu
-    validate(e);
-  }
-});
-
-function validate(e) {
-  //f-ja kuri prizoomina
+function validate_address(adresas, callback) {
+  //f-ja iskvieciama ivedus adresa ir paspaudus "testi"
   var geocoder = new google.maps.Geocoder();
-  var address = e.target.value;
+  var address = adresas;
 
   geocoder.geocode({ "address": address }, function (results, status) {
-
     if (status == google.maps.GeocoderStatus.OK) {
-      input.style.borderColor = "#ddd";
+      gatves_adresas.style.borderColor = "#ddd";
       var latitude = results[0].geometry.location.lat(); // Gaunamos koordinates
       var longitude = results[0].geometry.location.lng(); // Gaunamos koordinates
       const myLatlng = { lat: latitude, lng: longitude };
 
       reset(); //perkraunamas zemelapis
       initMap(myLatlng, 18);
+      callback(true);//grazina boolean
     } else {
       console.log("Netinkamas adresas"); //debug
-      input.style.borderColor = "RED";  // Nuspalvina raudonai jei adresas yra netinkamas
+      gatves_adresas.style.borderColor = "RED";  // Nuspalvina raudonai jei adresas yra netinkamas
+      callback(false); //grazina boolean
     }
   });
 }
 //================================================================
 
 //======================Progress Bar==================================
-
 const progress_bar = document.getElementById("progressbar");
 const next = document.getElementsByClassName("next");
 const previous = document.getElementsByClassName("prev");
@@ -230,7 +265,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
   // Button "Testi" event listeners
   document.getElementById("testiNaujasProjektas").addEventListener("click", function () {
-    showSection("stogoPasirinktys");
+    //ivedus adresa ir paspaudus "testi" parodoma kita sekcija ir atidaromas zemelapis 
+    const a = document.getElementById("adresas");
+    validate_address(a.value, function (result) {
+      if (result) {
+        reset();
+        showSection("stogoPasirinktys");
+      }
+    });
   });
 
   document.getElementById("testiStogoPasirinktys").addEventListener("click", function () {
