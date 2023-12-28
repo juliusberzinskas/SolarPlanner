@@ -82,17 +82,31 @@
                         <div class="roof-material" id="lankstinisPlienas">
                             <input type="checkbox"> <label for="dangaPlienas"> Lakštinis plienas</label>
                         </div>
-                    </div>
-                    <h4 class="step-title-header">STOGO FORMA</h4>
-                    <input type="checkbox"><label for="formaKvadratas"> Kvadratas </label>
-                    <input type="checkbox" id="stogoFormaPolig"><label for="formaPoligonas"> Poligonas</label>
 
-                    <h4 class="step-title-header">STOGO NUOLYDIS</h4>
-                    <input type="checkbox" value="pitch1"><label for="nuolydis20"> &#60; 20°</label>
-                    <input type="checkbox" value="pitch2" id="stogoNuolydis25"><label for="nuolydis25"> &#62; 25°</label>
+                    </div>
+                    <div id="stogoForma">
+                        <h4 class="step-title-header">STOGO FORMA</h4>
+                        <div class="roof-form">
+                            <input type="checkbox"><label for="formaKvadratas"> Kvadratas </label>
+                        </div>
+                        <div class="roof-form">
+                            <input type="checkbox"><label for="formaPoligonas"> Poligonas</label>
+                        </div>
+                    </div>
+
+                    <div id="stogoNuolydis">
+                        <h4 class="step-title-header">STOGO NUOLYDIS</h4>
+                        <div class="roofPitch">
+                            <input type="checkbox" value="pitch1"><label for="nuolydis20"> &#60; 20°</label>
+                        </div>
+                        <div>
+                            <input type="checkbox" value="pitch2" id="stogoNuolydis25"><label for="nuolydis25"> &#62; 25°</label>
+                        </div>
+                    </div>
+
                     <h4 class="step-title-header">PASTATAS</h4>
                     <label for="pastatoAukstis">Pastato aukštis</label>
-                    <input type="number" name="Pastato aukštis" id="pastatoAukstis">
+                    <input type="text" name="Pastato aukštis" id="pastatoAukstis">
                     <br>
                     <button class="btn prev" id="atgalStogoPasirinktys">Grįžti</button>
                     <button class="btn next" id="testiStogoPasirinktys">Tęsti</button>
@@ -135,9 +149,9 @@
                         </optgroup>
                     </select>
                     <h4 class="step-title-header">ILGIS</h4>
-                    <input type="number" name="ModulioIlgis" id="moduliaiIlgis">
+                    <input type="text" name="ModulioIlgis" id="moduliaiIlgis" readonly>
                     <h4 class="step-title-header">PLOTIS</h4>
-                    <input type="number" name="ModulioPlotis" id="moduliaiPlotis">
+                    <input type="text" name="ModulioPlotis" id="moduliaiPlotis" readonly>
                     <br>
                     <button class="btn prev" id="atgalModuliuPasirinktys">Grįžti</button>
                     <button class="btn next" id="testiModuliuPasirinktys">Tęsti</button>
@@ -180,11 +194,15 @@
                             <input type="checkbox" value="pitch2"><label>SolidRail 4.30R plienas</label>
                         </div>
                     </div>
-
-                    <h4 class="step-title-header">MONTAVIMO STILIUS</h4>
-                    <input type="checkbox"><label> Panelės portretu</label>
-                    <input type="checkbox" id="panelesGulsciai"><label> Panelės gulščiai </label>
-
+                    <div id="montavimoStilius">
+                        <h4 class="step-title-header">MONTAVIMO STILIUS</h4>
+                        <div class="panelMounting">
+                            <input type="checkbox"><label> Panelės portretu</label>
+                        </div>
+                        <div class="panelMounting">
+                            <input type="checkbox"><label> Panelės gulščiai </label>
+                        </div>
+                    </div>
                     <h4 class="step-title-header">HORIZONTALUS ATSKIRIMAS</h4>
                     <label for="termoTarpas">Thermo tarpas</label>
                     <br>
@@ -209,6 +227,14 @@
                     <button class="btn next" id="testiDizainoPasirinktys">Tęsti</button>
                 </section>
             </div>
+        </div>
+
+        <div id="suvestinesPasirinktys" style="display: none;">
+            <section class="summary">
+                <h3 class="step-title">PROJEKTO SUVESTINĖ</h3>
+                <!-- The summary content will be dynamically inserted here -->
+                <div id="summaryContent"></div>
+            </section>
         </div>
 
         <section id="map">
