@@ -269,3 +269,26 @@ input::-webkit-inner-spin-button {
 #pazKliut{
   margin-left: 13%;
 }
+
+#moduliaiIlgis, #moduliaiPlotis {
+  font-size: 16px;
+}
+
+#suvestinesPasirinktys {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - 100px);
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+#summaryContent {
+  width: 60%;
+  margin: auto;
+  text-align: center;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
