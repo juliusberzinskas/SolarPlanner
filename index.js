@@ -34,6 +34,13 @@ async function initMap(koordinates, zoom_level) {
     mapTypeId: google.maps.MapTypeId.SATELLITE,
   });
 
+  map.addListener('mousemove', function(event) {
+    currentMousePos = {
+        lat: event.latLng.lat(),
+        lng: event.latLng.lng()
+    };
+});
+
   //funkcija kuri paspaudus delete panaikina 'active' markeri,
   //nubraizo naujas linijas ir apskaiciuoja nauja plota
   keyboard_listener = function (e) {
@@ -61,8 +68,8 @@ async function initMap(koordinates, zoom_level) {
       console.log("dedu markeri"); //debug
       const marker = new google.maps.Marker({
         //paspaudus sukuriamas markeris, kuri galima judinti
-        Draggable: true,
-        Icon: not_active_marker_icon,
+        draggable: true,
+        icon: not_active_marker_icon,
         position: mapsMouseEvent.latLng,
         map,
       });
@@ -229,8 +236,58 @@ for (var i = 0; i < next.length; i++) {
 for (var i = 0; i < previous.length; i++) {
   previous[i].addEventListener("click", myFunction_prev, false);
 }
-//=================================================================
 
+//=================================================================
+//=======================Obstacle markers==========================
+
+// Global variable for obstacle markers
+var obstacleMarkers = [];
+var isObstacleMarkingEnabled = false;
+var currentMousePos = { lat: 0, lng: 0 };
+
+function enableObstacleMarking(enabled) {
+  isObstacleMarkingEnabled = enabled;
+  if (!enabled) {
+    clearObstacleMarkers();
+  }
+}
+
+function placeObstacleMarkerAtMousePos() {
+    if (isObstacleMarkingEnabled && linijos && google.maps.geometry.poly.containsLocation(new google.maps.LatLng(currentMousePos), linijos)) {
+        var marker = new google.maps.Marker({
+            position: currentMousePos,
+            map: map,
+            icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png" // Use the blue icon for obstacle
+        });
+        obstacleMarkers.push(marker);
+      }
+  }
+
+document.addEventListener('keydown', function(e) {
+  if (e.code === 'Space' && isObstacleMarkingEnabled) {
+    e.preventDefault();  // Prevent the default spacebar action
+    placeObstacleMarkerAtMousePos();
+  }
+});
+
+document.getElementById("pazymTaip").addEventListener("click", function() {
+  enableObstacleMarking(true);
+});
+
+document.getElementById("pazymNe").addEventListener("click", function() {
+  enableObstacleMarking(false);
+});
+
+// Call this function when the 'Ne' radio button is selected or when you want to disable obstacle marking
+function clearObstacleMarkers() {
+  obstacleMarkers.forEach(function(marker) {
+      marker.setMap(null);
+  });
+  obstacleMarkers = [];
+}
+
+
+//=================================================================
 //=======================STOGO TIPAI, SISTEMA======================
 
 function hideAllSections() {
@@ -254,6 +311,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
   hideAllModuleOptions();
   showModuleOptionsForManufacturer(document.getElementById("manufacturerSelect").value);
+
+  var pazymTaipButton = document.getElementById("pazymTaip");
+  if (pazymTaipButton) {
+    pazymTaipButton.addEventListener("click", function() {
+        enableObstacleMarking(true); // Pass true to enable obstacle marking
+    });
+} else {
+    console.log("Element with ID 'pazymTaip' not found.");
+}
+
+var pazymNeButton = document.getElementById("pazymNe");
+if (pazymNeButton) {
+    pazymNeButton.addEventListener("click", function() {
+        enableObstacleMarking(false); // Pass false to disable obstacle marking
+    });
+} else {
+    console.log("Element with ID 'pazymNe' not found.");
+}
 
   // pati pradžia kai ieinam i puslapi
   document.getElementById("createNewProject").addEventListener("click", function () {
