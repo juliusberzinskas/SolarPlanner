@@ -772,125 +772,210 @@ document.addEventListener("DOMContentLoaded", function () {
   //=================================================================
   //============================SUMARRY==============================
 
-  // funkcija kuri grazina pasirinktas stogo medziagas
-  function getSelectedRoofOptions() {
-    const roofOptionCheckboxes = document.querySelectorAll(
-      '#stogoPasirinktys .roof-material input[type="checkbox"]:checked'
-    );
-    let selectedOptions = [];
-    roofOptionCheckboxes.forEach((checkbox) => {
-      const label = checkbox.nextElementSibling.innerText;
-      selectedOptions.push(label);
-    });
-    return selectedOptions;
+// funkcija kuri grazina pasirinktas stogo medziagas
+function getSelectedRoofOptions() {
+  const roofOptionCheckboxes = document.querySelectorAll('#stogoPasirinktys .roof-material input[type="checkbox"]:checked');
+  let selectedOptions = [];
+  roofOptionCheckboxes.forEach(checkbox => {
+    const label = checkbox.nextElementSibling.innerText;
+    selectedOptions.push(label);
+  });
+  return selectedOptions;
+}
+// funkcija kuri grazina pasirinktas stogo formas (Kvadratas, poligonas)
+function getSelectedRoofForm() {
+  const roofFormCheckboxes = document.querySelectorAll('#stogoForma .roof-form input[type="checkbox"]:checked');
+  let selectedForm = [];
+  roofFormCheckboxes.forEach(checkbox => {
+    const label = checkbox.nextElementSibling.innerText;
+    selectedForm.push(label);
+  });
+  return selectedForm;
+}
+// funkcija kuri grazina pasirinktas stogo nuolydi
+function getSelectedRoofPitch() {
+  const roofPitchCheckboxes = document.querySelectorAll('#stogoNuolydis .roofPitch input[type="checkbox"]:checked');
+  let selectedPitch = [];
+  roofPitchCheckboxes.forEach(checkbox => {
+    const label = checkbox.nextElementSibling.innerText;
+    selectedPitch.push(label);
+  });
+  return selectedPitch;
+}
+
+
+// funkcija kuri grazina pasirinkta moduliu gamintoja
+function getSelectedSolarPanelManufacturer() {
+  const manufacturerSelect = document.getElementById('manufacturerSelect');
+  return manufacturerSelect.options[manufacturerSelect.selectedIndex].text;
+}
+// funkcija kuri grazina pasirinkta moduliu tipa
+function getSelectedSolarPanelType() {
+  const moduleSelect = document.getElementById('moduleSelect');
+  return moduleSelect.options[moduleSelect.selectedIndex].text;
+}
+// funkcija kuri grazina pasirinkta montavimo sistema
+function getSelectedMountingSystem() {
+  const systemCheckboxes = document.querySelectorAll('#dizainoPasirinktys .system-material input[type="checkbox"]:checked');
+  let selectedSystems = [];
+  systemCheckboxes.forEach(checkbox => {
+    const label = checkbox.nextElementSibling.innerText;
+    selectedSystems.push(label.trim());
+  });
+  return selectedSystems.join(', ');
+}
+
+function getSelectedSolarMountingStyle() {
+  const mountingStyleCheckboxes = document.querySelectorAll('#dizainoPasirinktys .mounting-style input[type="checkbox"]:checked');
+  let selectedMountingStyles = [];
+  mountingStyleCheckboxes.forEach(checkbox => {
+    const label = checkbox.nextElementSibling.innerText;
+    selectedMountingStyles.push(label.trim());
+  });
+  return selectedMountingStyles.join(', ');
+}
+
+const panelImages = {
+  // trina
+  'Vertex S 400W DE09C.07': 'foto/Trina/Vertex S 400W DE09C.07.png',
+  'Residential 365W DE06X.05' : 'foto/Trina/Residential 365W DE06X.05.png',
+  'Vertex S 395W DE09.05' : 'foto/Trina/Vertex S 395W DE09.05.png',
+  'Vertex S+ 435W Bifacial NE09RC.05' : 'foto/Trina/Vertex S+ 435W Bifacial NE09RC.05.png',
+  'Vertex N 610W+ Bifacial NEG19RC.20' : 'foto/Trina/Vertex N 610W+ Bifacial NEG19RC.20.png',
+
+  // Jinko
+  'Tiger Neo 630W 78HC': 'foto/jinko/Tiger Neo 630W 78HC.webp',
+  'Tiger Neo 625W 78HC-BDV': 'foto/jinko/Tiger Neo 625W 78HC-BDV.jpg',
+  'Tiger Neo 480W 60HC' : 'foto/jinko/Tiger Neo 480W 60HC.webp',
+  'Cheetah 410W HC 72M' : 'foto/jinko/Cheetah 410W HC 72M.webp',
+  'Cheetah 345W HC 60M' : 'foto/jinko/Cheetah 345W HC 60M.webp',
+
+  // Ja
+  'JAM72D42 LB 630W' : 'foto/Ja/JAM72D42 LB 630W.webp',
+  'JAM54D40 LB 455W' : 'foto/Ja/JAM54D40 LB 455W.webp',
+  'JAM54D40 LB 455W' : 'foto/Ja/JAM54D40 LB 455W.webp',
+  'JAM54S30 MR 415W' : 'foto/Ja/JAM54S30 MR 415W.webp',
+  'JAM60S20 MR 365W' : 'foto/Ja/JAM60S20 MR 365W.webp'
+};
+
+const systemImages = {
+
+// flat
+'D-Dome 6 Xpress' : 'foto/system/D-Dome 6 Xpress.png',
+'D-Dome 6.15': 'foto/system/D-Dome 6.15.png',
+'D-Dome 6 Classic' : 'foto/system/D-Dome 6 Classic.png',
+'SingleRail Bituminas' : 'foto/system/SingleRail Bituminas.png',
+
+//pitch
+'SingleRail 4.30 čerpės' : 'foto/system/SingleRail 4.30 c.png',
+'SingleRail 4.30 siūlės danga' : 'foto/system/SingleRail 4.30 siūlės.png',
+'SpeedRail 4.30 plienas' : 'foto/system/SpeedRail 4.30 plienas.png',
+'SolidRail 4.30R čerpės' : 'foto/system/SolidRail 4.30R čerpės.png' ,
+'SolidRail 4.30R siulės danga' : 'foto/system/SolidRail 4.30R siulės.png',
+'SolidRail 4.30R plienas' : 'foto/system/SolidRail 4.30R plienas.png'
+};
+
+
+// funkcija kuri generuoja summary
+function generateSummary() {
+  const adresas = document.getElementById('adresas').value;
+  const projektoPavadinimas = document.getElementById('projektoPavadinimas').value;
+  const klientoVardas = document.getElementById('klientoVardas').value;
+  const telefonoNr = document.getElementById('telefonoNr').value;
+  const selectedRoofOptions = getSelectedRoofOptions().join(', ');
+  const selectedRoofForm = getSelectedRoofForm().join(', ');
+  const selectedRoofPitch = getSelectedRoofPitch().join(', ');
+  const isRoofPitchGreaterThan25 = document.getElementById('stogoNuolydis25').checked;
+  const roofPitchRisk = isRoofPitchGreaterThan25 ? `<span class="risk-factor">Risk Factor: > 25°</span>` : '';
+  const pastatoAukstis = document.getElementById('pastatoAukstis').value;
+  const solarPanelManufacturer = getSelectedSolarPanelManufacturer();
+  const solarPanelType = getSelectedSolarPanelType();
+  const solarPanelImage = panelImages[solarPanelType];
+  const selectedMountingSystem = getSelectedMountingSystem();
+  const selectedSolarMountingStyle = getSelectedSolarMountingStyle();
+
+  //================Static map URL (google maps foto suvestinei)============
+
+  let pathCoordinates = "";
+  for (let i = 0; i < koordinaciu_kvadratas.length; i++) {
+    if (i > 0) {
+      pathCoordinates += "|";
+    }
+    pathCoordinates += koordinaciu_kvadratas[i].lat + "," + koordinaciu_kvadratas[i].lng;
   }
-  // funkcija kuri grazina pasirinktas stogo formas (Kvadratas, poligonas)
-  function getSelectedRoofForm() {
-    const roofFormCheckboxes = document.querySelectorAll(
-      '#stogoForma .roof-form input[type="checkbox"]:checked'
-    );
-    let selectedForm = [];
-    roofFormCheckboxes.forEach((checkbox) => {
-      const label = checkbox.nextElementSibling.innerText;
-      selectedForm.push(label);
-    });
-    return selectedForm;
-  }
-  // funkcija kuri grazina pasirinktas stogo nuolydi
-  function getSelectedRoofPitch() {
-    const roofPitchCheckboxes = document.querySelectorAll(
-      '#stogoNuolydis .roofPitch input[type="checkbox"]:checked'
-    );
-    let selectedPitch = [];
-    roofPitchCheckboxes.forEach((checkbox) => {
-      const label = checkbox.nextElementSibling.innerText;
-      selectedPitch.push(label);
-    });
-    return selectedPitch;
+  
+  let markersParameters = "";
+  for (let i = 0; i < markeriai.length; i++) {
+    markersParameters += `&markers=color:red%7C${markeriai[i].position.lat()},${markeriai[i].position.lng()}`;
   }
 
-  // funkcija kuri grazina pasirinkta moduliu gamintoja
-  function getSelectedSolarPanelManufacturer() {
-    const manufacturerSelect = document.getElementById("manufacturerSelect");
-    return manufacturerSelect.options[manufacturerSelect.selectedIndex].text;
+  const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?size=900x600&maptype=roadmap${markersParameters}&path=color:0xff0000ff|weight:5|${pathCoordinates}&key=AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg`;
+  //=========================================================================
+
+  //=============================risk factor=================================
+
+  let riskFactors = [];
+  if (isRoofPitchGreaterThan25) {
+    riskFactors.push("Risk Factor: > 25°");
   }
-  // funkcija kuri grazina pasirinkta moduliu tipa
-  function getSelectedSolarPanelType() {
-    const moduleSelect = document.getElementById("moduleSelect");
-    return moduleSelect.options[moduleSelect.selectedIndex].text;
-  }
-  // funkcija kuri grazina pasirinkta montavimo sistema
-  function getSelectedMountingSystem() {
-    const systemCheckboxes = document.querySelectorAll(
-      '#dizainoPasirinktys .system-material input[type="checkbox"]:checked'
-    );
-    let selectedSystems = [];
-    systemCheckboxes.forEach((checkbox) => {
-      const label = checkbox.nextElementSibling.innerText;
-      selectedSystems.push(label.trim());
-    });
-    return selectedSystems.join(", ");
+  if (parseInt(pastatoAukstis) > 8) {
+    riskFactors.push("Risk Factor: Building height > 8m");
   }
 
-  function getSelectedSolarMountingStyle() {
-    const mountingStyleCheckboxes = document.querySelectorAll(
-      '#dizainoPasirinktys .mounting-style input[type="checkbox"]:checked'
-    );
-    let selectedMountingStyles = [];
-    mountingStyleCheckboxes.forEach((checkbox) => {
-      const label = checkbox.nextElementSibling.innerText;
-      selectedMountingStyles.push(label.trim());
-    });
-    return selectedMountingStyles.join(", ");
-  }
+  const riskFactorString = riskFactors.join(", ");
+//=========================================================================
 
-  // funkcija kuri generuoja summary
-  function generateSummary() {
-    const adresas = document.getElementById("adresas").value;
-    const projektoPavadinimas = document.getElementById(
-      "projektoPavadinimas"
-    ).value;
-    const klientoVardas = document.getElementById("klientoVardas").value;
-    const telefonoNr = document.getElementById("telefonoNr").value;
-    const selectedRoofOptions = getSelectedRoofOptions().join(", ");
-    const selectedRoofForm = getSelectedRoofForm().join(", ");
-    const selectedRoofPitch = getSelectedRoofPitch().join(", ");
-    const pastatoAukstis = document.getElementById("pastatoAukstis").value;
-    const solarPanelManufacturer = getSelectedSolarPanelManufacturer();
-    const solarPanelType = getSelectedSolarPanelType();
-    const selectedMountingSystem = getSelectedMountingSystem();
-    const selectedSolarMountingStyle = getSelectedSolarMountingStyle();
+  // paslepia google maps kai atidaro summary
+  document.getElementById('map').style.display = 'none';
 
-    // paslepia google maps kai atidaro summary
-    document.getElementById("map").style.display = "none";
+  showSection('suvestinesPasirinktys');
 
-    showSection("suvestinesPasirinktys");
+  const newSummaryContent = document.createElement('div');
+  
+  newSummaryContent.innerHTML = `
+      <img src="foto/solar-gettyimages-525206743.webp" style="width:500px;height:auto;">
+      <h2 style="text-align: center; font-size: 24px;">Projektas</h2>
+      <p><strong>Adresas:</strong> ${adresas}</p>
+      <p><strong>Projekto Pavadinimas:</strong> ${projektoPavadinimas}</p>
+      <p><strong>Kliento Vardas:</strong> ${klientoVardas}</p>
+      <p><strong>Telefono Nr.:</strong> ${telefonoNr}</p>
+      <br>
+      <h2 style="text-align: center; font-size: 24px;">Informacija apie stoga</h2>
+      <p><strong>Stogo Pasirinktys:</strong> ${selectedRoofOptions}</p>
+      <p><strong>Stogo Forma:</strong> ${selectedRoofForm}</p>
+      <br>
+      <p><strong>Moduliu Gamintojas:</strong> ${solarPanelManufacturer} <strong>Paneliu tipas:</strong> ${solarPanelType}</p>
+      <img src="${solarPanelImage}" alt="${solarPanelType}" style="width:500px;height:auto;">
+      <p><strong>Montavimo Sistema:</strong> ${selectedMountingSystem}</p>
+      <p><strong>Montavimo Stilius:</strong> ${selectedSolarMountingStyle}</p>
+      <br>
+      <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch} ${isRoofPitchGreaterThan25 ? '<span class="risk-factor">Risk Factor: > 25°</span>' : ''}</p>
+      <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis} ${parseInt(pastatoAukstis) > 8 ? '<span class="risk-factor">Risk Factor: Building height > 8m</span>' : ''}</p>
+      <br>
+      <br>
 
-    const summaryContent = `<p><strong>Adresas:</strong> ${adresas}</p>
-    <p><strong>Projekto Pavadinimas:</strong> ${projektoPavadinimas}</p>
-    <p><strong>Kliento Vardas:</strong> ${klientoVardas}</p>
-    <p><strong>Telefono Nr.:</strong> ${telefonoNr}</p>
-    <br>
-    <p><strong>Stogo Pasirinktys:</strong> ${selectedRoofOptions}</p>
-    <p><strong>Stogo Forma:</strong> ${selectedRoofForm}</p>
-    <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch}</p>
-    <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis}</p>
-    <br>
-    <p><strong>Moduliu Gamintojas:</strong> ${solarPanelManufacturer} 
-    <strong>Paneliu tipas:</strong> ${solarPanelType}</p>
-    <p><strong>Montavimo Sistema:</strong> ${selectedMountingSystem}</p>
-    <p><strong>Montavimo Stilius:</strong> ${selectedSolarMountingStyle}</p>`;
+  `;
 
-    document.getElementById("summaryContent").innerHTML = summaryContent;
-    showSection("suvestinesPasirinktys");
-  }
+  const summaryMapImage = document.createElement('img');
+  summaryMapImage.src = staticMapUrl;
+  summaryMapImage.alt = 'Static Map';
+  summaryMapImage.style.width = '500px';
+  summaryMapImage.style.height = 'auto';
 
-  // Modify your event listener for the final step
-  document
-    .getElementById("testiDizainoPasirinktys")
-    .addEventListener("click", function () {
-      generateSummary();
-    });
+  newSummaryContent.appendChild(summaryMapImage);
+
+  // Append the image to your summary content
+  const summaryContainer = document.getElementById('summaryContent');
+
+  summaryContainer.innerHTML = ''; // Clear any existing content
+  summaryContainer.appendChild(newSummaryContent);
+
+  showSection('suvestinesPasirinktys');
+}
+
+// Modify your event listener for the final step
+document.getElementById('testiDizainoPasirinktys').addEventListener('click', function () {
+  generateSummary();
 });
-
+});
 
