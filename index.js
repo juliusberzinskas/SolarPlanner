@@ -1,30 +1,48 @@
-var map = null;// globalus dinaminis zemelapis
+var map = null; // globalus dinaminis zemelapis
 var keyboard_listener = null; //reikalinga lstenerio panaikinimui
 
 //globalios reiksmes
 var koordinaciu_kvadratas = [];
+var koordinaciu_kvadratas_kliutis = [];
 var linijos;
+var linijos_kliutis;
+var linijos_susidurimas;
 let infoWindow;
 var markeriai = [];
+var markeriai_kliutis = [];
 var active_marker = null;
-var area = "";
+var area = new plotas();
+var area_kliutis = new plotas();
+var area_susidurimas = new plotas();
+
+var pazymTaipButton = document.getElementById("pazymTaip");
+
+var GMGS = null;
 
 //aktyvaus ir neactyvaus markerio paveiksliukai
-const not_active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
-const active_marker_icon = "http://maps.google.com/mapfiles/ms/icons/green-dot.png";
+const not_active_marker_icon =
+  "http://maps.google.com/mapfiles/ms/icons/red-dot.png";
+const active_marker_icon =
+  "http://maps.google.com/mapfiles/ms/icons/green-dot.png";
+const kliutis_marker_icon =
+  "http://maps.google.com/mapfiles/ms/icons/blue-dot.png";
 //REDAGUOTI NORINT PADIDINT AR SUMAZINTI MARKERIU LIMITA
 const Markeriu_limitas = 4;
+
+import { plotas } from "./Extra_funkcijos.js";
+
 
 async function initMap(koordinates, zoom_level) {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html"o diva
   //initMap() funkcija kvieciama kiekviena karta norint atnaujint zemelapi, perduodamos koordinates ir zoom lygis
   if (koordinates == null || zoom_level == null) {
     //pirmas zemelapio inicializavimas, default
-    koordinates = { lat: 55.302, lng: 23.907 };//klasem paduodam position tokius
+    koordinates = { lat: 55.302, lng: 23.907 }; //klasem paduodam position tokius
     zoom_level = 6;
   }
   //inicializuojama reikalinga biblioteka
   const { AdvancedMarkerElement } = await google.maps.importLibrary("marker");
+  GMGS = google.maps.geometry.spherical;
 
   map = new google.maps.Map(document.getElementById("map"), {
     //sukuriam nauja zemelapio objekta, pirmas parametras yra html containeris kuriame ir bus
@@ -34,77 +52,285 @@ async function initMap(koordinates, zoom_level) {
     mapTypeId: google.maps.MapTypeId.SATELLITE,
   });
 
-  map.addListener('mousemove', function(event) {
-    currentMousePos = {
-        lat: event.latLng.lat(),
-        lng: event.latLng.lng()
-    };
-});
 
   //funkcija kuri paspaudus delete panaikina 'active' markeri,
   //nubraizo naujas linijas ir apskaiciuoja nauja plota
   keyboard_listener = function (e) {
     if (e.code === "Delete") {
-      if (active_marker != null) {
+      if (active_marker != null && active_marker.get("id") == "markeris") {
         //panaikinamas markeris is bendro masyvo
         markeriai.splice(markeriai.indexOf(active_marker), 1);
         //markeris panaikinamas is zemelapio
         active_marker.setMap(null);
         //paskutinis markeris esantis masyve padaromas 'active'
         active_marker = markeriai[markeriai.length - 1];
+
+        if (active_marker == null)
+          active_marker = markeriai_kliutis[markeriai_kliutis.length - 1];
+
         //atnaujinamas zemelapis
         atnaujinti_linijas();
+        atnaujinti_kliuciu_linijas();
+      } else if (
+        active_marker != null &&
+        active_marker.get("id") == "kliutis"
+      ) {
+        //panaikinamas markeris is bendro masyvo
+        markeriai_kliutis.splice(markeriai_kliutis.indexOf(active_marker), 1);
+        //markeris panaikinamas is zemelapio
+        active_marker.setMap(null);
+        //paskutinis markeris esantis masyve padaromas 'active'
+        active_marker = markeriai_kliutis[markeriai_kliutis.length - 1];
+
+        if (active_marker == null)
+          active_marker = markeriai[markeriai.length - 1];
+
+        //atnaujinamas zemelapis
+        atnaujinti_linijas();
+        atnaujinti_kliuciu_linijas();
       }
     }
   };
-  document.addEventListener('keyup', keyboard_listener);
 
+  document.addEventListener("keyup", keyboard_listener);
+ // =======================================================
+  //======================Pagrindine zona=============
   map.addListener("click", (mapsMouseEvent) => {
     //funkcija, kuri ivyksta paspaudus ant zemelapio
-    if (koordinaciu_kvadratas.length > Markeriu_limitas - 1) {
-      window.alert("Markeriu limitas pasiektas"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
-      console.log("nededu markerio"); //debug
-    } else {
-      console.log("dedu markeri"); //debug
-      const marker = new google.maps.Marker({
-        //paspaudus sukuriamas markeris, kuri galima judinti
-        draggable: true,
-        icon: not_active_marker_icon,
-        position: mapsMouseEvent.latLng,
-        map,
-      });
-      active_marker = marker;
-      //pajudinus markeri atnaujinamas zemelapis
-      marker.addListener("dragend", () => {
-        active_marker = marker;
-        atnaujinti_linijas();
-      });
 
-      //paspaudunt ant markerio jis pazymimas kaip active
-      marker.addListener("click", () => {
+    if (!pazymTaipButton.checked) {
+      if (koordinaciu_kvadratas.length > Markeriu_limitas - 1) {
+        window.alert("Markeriu limitas pasiektas"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
+      } else {
+        const marker = new google.maps.Marker({
+          //paspaudus sukuriamas markeris, kuri galima judinti
+          draggable: true,
+          icon: not_active_marker_icon,
+          position: mapsMouseEvent.latLng,
+          map,
+          id: "markeris",
+        });
         active_marker = marker;
-        atnaujinti_linijas();
-      });
-      markeriai.push(marker);
+        //pajudinus markeri atnaujinamas zemelapis
+        marker.addListener("dragend", () => {
+          active_marker = marker;
+          atnaujinti_linijas();
+          atnaujinti_kliuciu_linijas();
+        });
 
-      atnaujinti_linijas();
+        //paspaudunt ant markerio jis pazymimas kaip active
+        marker.addListener("click", () => {
+          active_marker = marker;
+          atnaujinti_linijas();
+          atnaujinti_kliuciu_linijas();
+        });
+        markeriai.push(marker);
+
+        atnaujinti_linijas();
+        atnaujinti_kliuciu_linijas();
+      }
+    }
+  });
+  //===================================================
+  //=====================Kliuciu zona=================
+  map.addListener("click", (mapsMouseEvent) => {
+    //funkcija, kuri ivyksta paspaudus ant zemelapio
+    if (pazymTaipButton.checked) {
+      if (koordinaciu_kvadratas_kliutis.length > Markeriu_limitas - 1) {
+        window.alert("Markeriu limitas pasiektas"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
+      } else {
+        const marker = new google.maps.Marker({
+          //paspaudus sukuriamas markeris, kuri galima judinti
+          draggable: true,
+          icon: kliutis_marker_icon,
+          position: mapsMouseEvent.latLng,
+          map,
+          id: "kliutis",
+        });
+        active_marker = marker;
+        //pajudinus markeri atnaujinamas zemelapis
+        marker.addListener("dragend", () => {
+          active_marker = marker;
+          atnaujinti_linijas();
+          atnaujinti_kliuciu_linijas();
+        });
+
+        //paspaudunt ant markerio jis pazymimas kaip active
+        marker.addListener("click", () => {
+          active_marker = marker;
+          atnaujinti_linijas();
+          atnaujinti_kliuciu_linijas();
+        });
+        markeriai_kliutis.push(marker);
+
+        atnaujinti_linijas();
+        atnaujinti_kliuciu_linijas();
+      }
     }
   });
 }
 
+//===============Funkcijos apskaiciuoti figuru susidurima=================
+
+function drawIntersectionArea(map, polygon) {
+  var coords = polygon.getCoordinates().map(function (coord) {
+    return { lat: coord.x, lng: coord.y };
+  });
+
+  var intersectionArea = new google.maps.Polygon({
+    paths: coords,
+    strokeColor: "#00FF00",
+    strokeOpacity: 0.8,
+    strokeWeight: 2,
+    fillColor: "#00FF00",
+    fillOpacity: 0.15,
+  });
+  intersectionArea.setMap(map);
+  return intersectionArea;
+}
+
+function createJstsPolygon(geometryFactory, polygon) {
+  var path = polygon.getPath();
+  var coordinates = path.getArray().map(function name(coord) {
+    return new jsts.geom.Coordinate(coord.lat(), coord.lng());
+  });
+  coordinates.push(coordinates[0]);
+  var shell = geometryFactory.createLinearRing(coordinates);
+  return geometryFactory.createPolygon(shell);
+}
+//======================================================================
+
 function reset() {
   //nunulinamos reiksmes
   koordinaciu_kvadratas = [];
+  koordinaciu_kvadratas_kliutis = [];
   linijos = null;
+  linijos_kliutis = null;
+  linijos_susidurimas = null;
   infoWindow = null;
   markeriai = [];
+  markeriai_kliutis = [];
   active_marker = null;
   if (keyboard_listener != null)
     //atidarius zemelapi naudojant nauja adresa, senas listeneris yra panaikinamas, kad nesidubliuotu
-    document.removeEventListener('keyup', keyboard_listener);
+    document.removeEventListener("keyup", keyboard_listener);
   keyboard_listener = null;
 }
 
+
+
+//=============================nupiesia kliuciu linijas===========================
+function atnaujinti_kliuciu_linijas() {
+  koordinaciu_kvadratas_kliutis = []; //isvalomos senos koordinates
+
+  if (linijos_kliutis != null) {
+    linijos_kliutis.setMap(null); //panaikinamos senos linijos
+  }
+
+  if (linijos_susidurimas != null) {
+    linijos_susidurimas.setMap(null); //panaikinamos senos linijos
+  }
+
+  if (infoWindow != null) infoWindow.close();
+
+  for (var i = 0; i < markeriai_kliutis.length; i++) {
+    //gaunamos markerio koordinates ir jos idedamos i "koordinaciu_kvadratas" masyva
+    const myLatlng = {
+      lat: markeriai_kliutis[i].position.lat(),
+      lng: markeriai_kliutis[i].position.lng(),
+    };
+    koordinaciu_kvadratas_kliutis.push(myLatlng);
+    markeriai_kliutis[i].setIcon(kliutis_marker_icon);
+  }
+  if (active_marker != null) active_marker.setIcon(active_marker_icon);
+
+  //nupiesiama juosta jeigu koordinaciu yra 2 arba daugiau
+  //uzpildomas plotas tarp liniju jei koordinaciu yra 3 arba daugiau
+  if (koordinaciu_kvadratas_kliutis.length > 1) {
+    linijos_kliutis = new google.maps.Polygon({
+      //nupiesiama forma
+      path: koordinaciu_kvadratas_kliutis,
+      strokeColor: "#1600dd",
+      strokeOpacity: 0.8,
+      strokeWeight: 2,
+      fillColor: "white",
+      fillOpacity: 0.25,
+    });
+
+    linijos_kliutis.setMap(map); // forma nupiesiama ant zemelapio
+
+    if (koordinaciu_kvadratas_kliutis.length > 2) {
+      //apskaiciuojamas apytikslis formos plotas jei yra 3 linijos arba daugiau
+      area_kliutis = new plotas(
+        Math.round(GMGS.computeArea(linijos_kliutis.getPath()))
+      );
+
+      var bounds = new google.maps.LatLngBounds();
+      koordinaciu_kvadratas_kliutis.forEach((elementas) =>
+        bounds.extend(elementas)
+      ); //apskaiciuojamas formos centras
+
+      if (infoWindow != null) infoWindow.close(); //jei yra, panaikinamas senas info langas
+      infoWindow = new google.maps.InfoWindow({
+        //sukuriamas info langas formos centre ir parasomas formos plotas
+        content: area_kliutis.ploto_eilute,
+        position: bounds.getCenter(),
+      });
+
+      infoWindow.open(map);
+
+      linijos_kliutis.addListener("click", (mapsMouseEvent) => {
+        infoWindow.close();
+        infoWindow = new google.maps.InfoWindow({
+          //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
+          content: area_kliutis.ploto_eilute,
+          position: mapsMouseEvent.latLng,
+        });
+
+        infoWindow.open(map);
+      });
+
+      console.log("Kliutis " + area_kliutis.ploto_eilute); // debug
+    }
+  }
+  // ===============================Apskaiciuojamas susidurimas tarp liniju ir kliuciu==============
+  if (
+    koordinaciu_kvadratas_kliutis.length > 2 &&
+    koordinaciu_kvadratas.length > 2
+  ) {
+    var geometryFactory = new jsts.geom.GeometryFactory();
+
+    var figura = createJstsPolygon(geometryFactory, linijos);
+    var figura_kliutis = createJstsPolygon(geometryFactory, linijos_kliutis);
+
+    var intersection = figura.intersection(figura_kliutis);
+
+    linijos_susidurimas = drawIntersectionArea(map, intersection);
+    try {
+      area_susidurimas = new plotas(
+        Math.round(GMGS.computeArea(linijos_susidurimas.getPath()))
+      );
+      area = new plotas(area.plotas - area_susidurimas.plotas);
+    } catch (error) {
+      console.log(error);
+    }
+
+    linijos_susidurimas.addListener("click", (mapsMouseEvent) => {
+      infoWindow.close();
+      infoWindow = new google.maps.InfoWindow({
+        //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
+        content: area_susidurimas.ploto_eilute,
+        position: mapsMouseEvent.latLng,
+      });
+
+      infoWindow.open(map);
+    });
+  }
+}
+
+//
+
+//=================================nupiesia pagrindines linijas==========================
 function atnaujinti_linijas() {
   koordinaciu_kvadratas = []; //isvalomos senos koordinates
 
@@ -112,56 +338,62 @@ function atnaujinti_linijas() {
     linijos.setMap(null); //panaikinamos senos linijos
   }
 
-  if (infoWindow != null)
-    infoWindow.close();
+  if (infoWindow != null) infoWindow.close();
 
   for (var i = 0; i < markeriai.length; i++) {
     //gaunamos markerio koordinates ir jos idedamos i "koordinaciu_kvadratas" masyva
-    const myLatlng = { lat: markeriai[i].position.lat(), lng: markeriai[i].position.lng() };
+    const myLatlng = {
+      lat: markeriai[i].position.lat(),
+      lng: markeriai[i].position.lng(),
+    };
     koordinaciu_kvadratas.push(myLatlng);
     markeriai[i].setIcon(not_active_marker_icon);
   }
-  active_marker.setIcon(active_marker_icon);
+  if (active_marker != null) active_marker.setIcon(active_marker_icon);
 
   //nupiesiama juosta jeigu koordinaciu yra 2 arba daugiau
   //uzpildomas plotas tarp liniju jei koordinaciu yra 3 arba daugiau
   if (koordinaciu_kvadratas.length > 1) {
-    linijos = new google.maps.Polygon({ //nupiesiama forma
+    linijos = new google.maps.Polygon({
+      //nupiesiama forma
       path: koordinaciu_kvadratas,
       strokeColor: "#FF0000",
       strokeOpacity: 0.8,
-      strokeWeight: 3,
+      strokeWeight: 2,
       fillColor: "green",
-      fillOpacity: 0.35,
+      fillOpacity: 0.15,
     });
 
-    linijos.addListener("click", (mapsMouseEvent) => {
-      infoWindow.close();
-      infoWindow = new google.maps.InfoWindow({ //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
-        content: area,
-        position: mapsMouseEvent.latLng,
-      });
-
-      infoWindow.open(map);
-    });
     linijos.setMap(map); // forma nupiesiama ant zemelapio
 
     if (koordinaciu_kvadratas.length > 2) {
       //apskaiciuojamas apytikslis formos plotas jei yra 3 linijos arba daugiau
-      area = String("Plotas: ~" + Math.round(google.maps.geometry.spherical.computeArea(linijos.getPath())) + " m2");
+      area = new plotas(Math.round(GMGS.computeArea(linijos.getPath())));
 
-      var bounds = new google.maps.LatLngBounds()
+      var bounds = new google.maps.LatLngBounds();
       koordinaciu_kvadratas.forEach((elementas) => bounds.extend(elementas)); //apskaiciuojamas formos centras
 
-      if (infoWindow != null)
-        infoWindow.close(); //jei yra, panaikinamas senas info langas
-      infoWindow = new google.maps.InfoWindow({ //sukuriamas info langas formos centre ir parasomas formos plotas
-        content: area,
+      if (infoWindow != null) infoWindow.close(); //jei egzistuoja, panaikinamas senas info langas
+      infoWindow = new google.maps.InfoWindow({
+        //sukuriamas info langas formos centre ir parasomas formos plotas
+        content: area.ploto_eilute,
         position: bounds.getCenter(),
       });
 
       infoWindow.open(map);
-      console.log(area);// debug
+
+      linijos.addListener("click", (mapsMouseEvent) => {
+        infoWindow.close();
+        infoWindow = new google.maps.InfoWindow({
+          //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
+          content: area.ploto_eilute,
+          position: mapsMouseEvent.latLng,
+        });
+
+        infoWindow.open(map);
+      });
+
+      console.log(area.ploto_eilute); // debug
     }
   }
 }
@@ -175,7 +407,7 @@ function validate_address(adresas, callback) {
   var geocoder = new google.maps.Geocoder();
   var address = adresas;
 
-  geocoder.geocode({ "address": address }, function (results, status) {
+  geocoder.geocode({ address: address }, function (results, status) {
     if (status == google.maps.GeocoderStatus.OK) {
       gatves_adresas.style.borderColor = "#ddd";
       var latitude = results[0].geometry.location.lat(); // Gaunamos koordinates
@@ -183,11 +415,11 @@ function validate_address(adresas, callback) {
       const myLatlng = { lat: latitude, lng: longitude };
 
       reset(); //perkraunamas zemelapis
-      initMap(myLatlng, 18);
+      initMap(myLatlng, 20);
       callback(true); //sinkronizuojasi su pagrindine funkcija ir grazina boolean
     } else {
       console.log("Netinkamas adresas"); //debug
-      gatves_adresas.style.borderColor = "RED";  // Nuspalvina raudonai langeli jei adresas yra netinkamas
+      gatves_adresas.style.borderColor = "RED"; // Nuspalvina raudonai langeli jei adresas yra netinkamas
       callback(false); //sinkronizuojasi su pagrindine funkcija ir grazina boolean
     }
   });
@@ -216,7 +448,6 @@ function update_prograss_bar() {
 var myFunction_next = function () {
   // funkcija kuri padidina numeriuka, kai spaudziame testi
   if (current_active < circle.length) {
-    //PAKEISTI I "circle.length" KAI BUS SUVESTINES LAPAS!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     current_active++;
     update_prograss_bar();
   }
@@ -243,7 +474,6 @@ for (var i = 0; i < previous.length; i++) {
 // Global variable for obstacle markers
 var obstacleMarkers = [];
 var isObstacleMarkingEnabled = false;
-var currentMousePos = { lat: 0, lng: 0 };
 
 function enableObstacleMarking(enabled) {
   isObstacleMarkingEnabled = enabled;
@@ -253,39 +483,41 @@ function enableObstacleMarking(enabled) {
 }
 
 function placeObstacleMarkerAtMousePos() {
-    if (isObstacleMarkingEnabled && linijos && google.maps.geometry.poly.containsLocation(new google.maps.LatLng(currentMousePos), linijos)) {
-        var marker = new google.maps.Marker({
-            position: currentMousePos,
-            map: map,
-            icon: "http://maps.google.com/mapfiles/ms/icons/blue-dot.png" // Use the blue icon for obstacle
-        });
-        obstacleMarkers.push(marker);
-      }
+  if (
+    isObstacleMarkingEnabled &&
+    linijos &&
+    google.maps.geometry.poly.containsLocation(
+      new google.maps.LatLng(currentMousePos),
+      linijos
+    )
+  ) {
+    var marker = new google.maps.Marker({
+      position: currentMousePos,
+      map: map,
+    
+    });
+    obstacleMarkers.push(marker);
   }
+}
 
-document.addEventListener('keydown', function(e) {
-  if (e.code === 'Space' && isObstacleMarkingEnabled) {
-    e.preventDefault();  // Prevent the default spacebar action
+document.addEventListener("keydown", function (e) {
+  if (e.code === "Space" && isObstacleMarkingEnabled) {
+    e.preventDefault(); // Prevent the default spacebar action
     placeObstacleMarkerAtMousePos();
   }
 });
 
-document.getElementById("pazymTaip").addEventListener("click", function() {
-  enableObstacleMarking(true);
-});
-
-document.getElementById("pazymNe").addEventListener("click", function() {
-  enableObstacleMarking(false);
-});
+// document.getElementById("pazymTaip").addEventListener("click", function () {
+//   enableObstacleMarking(true);
+// });
 
 // Call this function when the 'Ne' radio button is selected or when you want to disable obstacle marking
 function clearObstacleMarkers() {
-  obstacleMarkers.forEach(function(marker) {
-      marker.setMap(null);
+  obstacleMarkers.forEach(function (marker) {
+    marker.setMap(null);
   });
   obstacleMarkers = [];
 }
-
 
 //=================================================================
 //=======================STOGO TIPAI, SISTEMA======================
@@ -310,68 +542,81 @@ document.addEventListener("DOMContentLoaded", function () {
   hideAllSections();
 
   hideAllModuleOptions();
-  showModuleOptionsForManufacturer(document.getElementById("manufacturerSelect").value);
+  showModuleOptionsForManufacturer(
+    document.getElementById("manufacturerSelect").value
+  );
+
+  //================================================================
 
   var pazymTaipButton = document.getElementById("pazymTaip");
   if (pazymTaipButton) {
-    pazymTaipButton.addEventListener("click", function() {
-        enableObstacleMarking(true); // Pass true to enable obstacle marking
+    pazymTaipButton.addEventListener("click", function () {
+      enableObstacleMarking(true); // Pass true to enable obstacle marking
     });
-} else {
+  } else {
     console.log("Element with ID 'pazymTaip' not found.");
-}
+  }
 
-var pazymNeButton = document.getElementById("pazymNe");
-if (pazymNeButton) {
-    pazymNeButton.addEventListener("click", function() {
-        enableObstacleMarking(false); // Pass false to disable obstacle marking
-    });
-} else {
-    console.log("Element with ID 'pazymNe' not found.");
-}
+  //================================================================
 
   // pati pradžia kai ieinam i puslapi
-  document.getElementById("createNewProject").addEventListener("click", function () {
-    document.getElementById("initialOptions").style.display = "none";
-    showSection("naujasProjektas");
-  });
+  document
+    .getElementById("createNewProject")
+    .addEventListener("click", function () {
+      document.getElementById("initialOptions").style.display = "none";
+      showSection("naujasProjektas");
+    });
 
-  document.getElementById("viewSavedProjects").addEventListener("click", function () {
-    alert("Saved Projects functionality will be implemented soon.");
-  });
+  document
+    .getElementById("viewSavedProjects")
+    .addEventListener("click", function () {
+      alert("Saved Projects functionality will be implemented soon.");
+    });
 
   // Button "Testi" event listeners
-  document.getElementById("testiNaujasProjektas").addEventListener("click", function () {
-    //ivedus adresa ir paspaudus "testi" parodoma kita sekcija ir atidaromas zemelapis 
-    const a = document.getElementById("adresas");
-    validate_address(a.value, function (result) {
-      if (result) {
-        reset();
-        showSection("stogoPasirinktys");
-      }
+  document
+    .getElementById("testiNaujasProjektas")
+    .addEventListener("click", function () {
+      //ivedus adresa ir paspaudus "testi" parodoma kita sekcija ir atidaromas zemelapis
+      const a = document.getElementById("adresas");
+      validate_address(a.value, function (result) {
+        if (result) {
+          reset();
+          showSection("stogoPasirinktys");
+        }
+      });
     });
-  });
 
-  document.getElementById("testiStogoPasirinktys").addEventListener("click", function () {
-    showSection("moduliuPasirinktys");
-  });
+  document
+    .getElementById("testiStogoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("moduliuPasirinktys");
+    });
 
-  document.getElementById("testiModuliuPasirinktys").addEventListener("click", function () {
-    showSection("dizainoPasirinktys");
-  });
+  document
+    .getElementById("testiModuliuPasirinktys")
+    .addEventListener("click", function () {
+      showSection("dizainoPasirinktys");
+    });
 
   // Button "Atgal" event listeners
-  document.getElementById("atgalStogoPasirinktys").addEventListener("click", function () {
-    showSection("naujasProjektas");
-  });
+  document
+    .getElementById("atgalStogoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("naujasProjektas");
+    });
 
-  document.getElementById("atgalModuliuPasirinktys").addEventListener("click", function () {
-    showSection("stogoPasirinktys");
-  });
+  document
+    .getElementById("atgalModuliuPasirinktys")
+    .addEventListener("click", function () {
+      showSection("stogoPasirinktys");
+    });
 
-  document.getElementById("atgalDizainoPasirinktys").addEventListener("click", function () {
-    showSection("moduliuPasirinktys");
-  });
+  document
+    .getElementById("atgalDizainoPasirinktys")
+    .addEventListener("click", function () {
+      showSection("moduliuPasirinktys");
+    });
 
   // plokscias stogas pasirinktis
   document.getElementById("flatRoof").addEventListener("change", function () {
@@ -413,16 +658,20 @@ if (pazymNeButton) {
   });
 
   // moduliu pasirinktys
-  document.getElementById("manufacturerSelect").addEventListener("change", function () {
-    var selectedManufacturer = this.value;
-    hideAllModuleOptions();
-    showModuleOptionsForManufacturer(selectedManufacturer);
-  });
+  document
+    .getElementById("manufacturerSelect")
+    .addEventListener("change", function () {
+      var selectedManufacturer = this.value;
+      hideAllModuleOptions();
+      showModuleOptionsForManufacturer(selectedManufacturer);
+    });
 
   function hideAllModuleOptions() {
-    document.querySelectorAll("#moduleSelect optgroup").forEach(function (optgroup) {
-      optgroup.style.display = "none";
-    });
+    document
+      .querySelectorAll("#moduleSelect optgroup")
+      .forEach(function (optgroup) {
+        optgroup.style.display = "none";
+      });
   }
 
   function showModuleOptionsForManufacturer(manufacturer) {
@@ -475,156 +724,173 @@ if (pazymNeButton) {
   //=================================================================
   //=================PANELIU ILGIS PLOTIS============================
 
-  const solarPanelDimensions = {
-    // trina
-    'Vertex S 400W DE09C.07' : { width: 102, length: 176 },
-    'Residential 365W DE06X.05' : { width: 100, length: 168 },
-    'Vertex S 395W DE09.05' : { width: 100, length: 176 },
-    'Vertex S+ 435W Bifacial NE09RC.05' : { width: 105, length: 176 }, 
-    'Vertex N 610W+ Bifacial NEG19RC.20' : { width: 105, length: 192 },
-
-    // Jinko
-    'Tiger Neo 630W 78HC': { width: 105, length: 212 },
-    'Tiger Neo 625W 78HC-BDV': { width: 105, length: 212 },
-    'Tiger Neo 480W 60HC' : { width: 105, length: 176 },
-    'Cheetah 410W HC 72M' : { width: 100, length: 176 },
-    'Cheetah 345W HC 60M' : { width: 100, length: 168 },
-
-    // Ja
-    'JAM72D42 LB 630W' : { width: 105, length: 212 },
-    'JAM54D40 LB 455W' : { width: 105, length: 176 },
-    'JAM54D40 LB 455W' : { width: 105, length: 176 }, 
-    'JAM54S30 MR 415W' : { width: 105, length: 176 },
-    'JAM60S20 MR 365W' : { width: 105, length: 168 },
-  };
+  function get_paneliu_ilgis_plotis() {
+    return {
+      // trina
+      "Vertex S 400W DE09C.07": { width: 102, length: 176 },
+      "Residential 365W DE06X.05": { width: 100, length: 168 },
+      "Vertex S 395W DE09.05": { width: 100, length: 176 },
+      "Vertex S+ 435W Bifacial NE09RC.05": { width: 105, length: 176 },
+      "Vertex N 610W+ Bifacial NEG19RC.20": { width: 105, length: 192 },
   
+      // Jinko
+      "Tiger Neo 630W 78HC": { width: 105, length: 212 },
+      "Tiger Neo 625W 78HC-BDV": { width: 105, length: 212 },
+      "Tiger Neo 480W 60HC": { width: 105, length: 176 },
+      "Cheetah 410W HC 72M": { width: 100, length: 176 },
+      "Cheetah 345W HC 60M": { width: 100, length: 168 },
+  
+      // Ja
+      "JAM72D42 LB 630W": { width: 105, length: 212 },
+      "JAM54D40 LB 455W": { width: 105, length: 176 },
+      "JAM54D40 LB 455W": { width: 105, length: 176 },
+      "JAM54S30 MR 415W": { width: 105, length: 176 },
+      "JAM60S20 MR 365W": { width: 105, length: 168 },
+    };
+  }
   // Add an event listener to the solar panel dropdown
-  document.getElementById('moduleSelect').addEventListener('change', function() {
-    console.log("Dropdown changed. Selected model: ", this.value); // Debugging line
-    const selectedModel = this.value;
-    const dimensions = solarPanelDimensions[selectedModel];
-  
-    if (dimensions) {
-      console.log("Found dimensions: ", dimensions); // Debugging line
-      document.getElementById('moduliaiPlotis').value = `  ${dimensions.width}cm`;
-      document.getElementById('moduliaiIlgis').value = `  ${dimensions.length}cm`;
-    } else {
-      console.log("No dimensions found for model: ", selectedModel); // Debugging line
-    }
-  });
+  document
+    .getElementById("moduleSelect")
+    .addEventListener("change", function () {
+      console.log("Dropdown changed. Selected model: ", this.value); // Debugging line
+      const selectedModel = this.value;
+      const dimensions = solarPanelDimensions[selectedModel];
 
-//=================================================================
-//============================SUMARRY==============================
+      if (dimensions) {
+        console.log("Found dimensions: ", dimensions); // Debugging line
+        document.getElementById(
+          "moduliaiPlotis"
+        ).value = `  ${dimensions.width}cm`;
+        document.getElementById(
+          "moduliaiIlgis"
+        ).value = `  ${dimensions.length}cm`;
+      } else {
+        console.log("No dimensions found for model: ", selectedModel); // Debugging line
+      }
+    });
 
-// funkcija kuri grazina pasirinktas stogo medziagas
-function getSelectedRoofOptions() {
-  const roofOptionCheckboxes = document.querySelectorAll('#stogoPasirinktys .roof-material input[type="checkbox"]:checked');
-  let selectedOptions = [];
-  roofOptionCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedOptions.push(label);
-  });
-  return selectedOptions;
-}
-// funkcija kuri grazina pasirinktas stogo formas (Kvadratas, poligonas)
-function getSelectedRoofForm() {
-  const roofFormCheckboxes = document.querySelectorAll('#stogoForma .roof-form input[type="checkbox"]:checked');
-  let selectedForm = [];
-  roofFormCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedForm.push(label);
-  });
-  return selectedForm;
-}
-// funkcija kuri grazina pasirinktas stogo nuolydi
-function getSelectedRoofPitch() {
-  const roofPitchCheckboxes = document.querySelectorAll('#stogoNuolydis .roofPitch input[type="checkbox"]:checked');
-  let selectedPitch = [];
-  roofPitchCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedPitch.push(label);
-  });
-  return selectedPitch;
-}
+  //=================================================================
+  //============================SUMARRY==============================
 
-// funkcija kuri grazina pasirinkta moduliu gamintoja
-function getSelectedSolarPanelManufacturer() {
-  const manufacturerSelect = document.getElementById('manufacturerSelect');
-  return manufacturerSelect.options[manufacturerSelect.selectedIndex].text;
-}
-// funkcija kuri grazina pasirinkta moduliu tipa
-function getSelectedSolarPanelType() {
-  const moduleSelect = document.getElementById('moduleSelect');
-  return moduleSelect.options[moduleSelect.selectedIndex].text;
-}
-// funkcija kuri grazina pasirinkta montavimo sistema
-function getSelectedMountingSystem() {
-  const systemCheckboxes = document.querySelectorAll('#dizainoPasirinktys .system-material input[type="checkbox"]:checked');
-  let selectedSystems = [];
-  systemCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedSystems.push(label.trim());
-  });
-  return selectedSystems.join(', ');
-}
+  // funkcija kuri grazina pasirinktas stogo medziagas
+  function getSelectedRoofOptions() {
+    const roofOptionCheckboxes = document.querySelectorAll(
+      '#stogoPasirinktys .roof-material input[type="checkbox"]:checked'
+    );
+    let selectedOptions = [];
+    roofOptionCheckboxes.forEach((checkbox) => {
+      const label = checkbox.nextElementSibling.innerText;
+      selectedOptions.push(label);
+    });
+    return selectedOptions;
+  }
+  // funkcija kuri grazina pasirinktas stogo formas (Kvadratas, poligonas)
+  function getSelectedRoofForm() {
+    const roofFormCheckboxes = document.querySelectorAll(
+      '#stogoForma .roof-form input[type="checkbox"]:checked'
+    );
+    let selectedForm = [];
+    roofFormCheckboxes.forEach((checkbox) => {
+      const label = checkbox.nextElementSibling.innerText;
+      selectedForm.push(label);
+    });
+    return selectedForm;
+  }
+  // funkcija kuri grazina pasirinktas stogo nuolydi
+  function getSelectedRoofPitch() {
+    const roofPitchCheckboxes = document.querySelectorAll(
+      '#stogoNuolydis .roofPitch input[type="checkbox"]:checked'
+    );
+    let selectedPitch = [];
+    roofPitchCheckboxes.forEach((checkbox) => {
+      const label = checkbox.nextElementSibling.innerText;
+      selectedPitch.push(label);
+    });
+    return selectedPitch;
+  }
 
-function getSelectedSolarMountingStyle() {
-  const mountingStyleCheckboxes = document.querySelectorAll('#dizainoPasirinktys .mounting-style input[type="checkbox"]:checked');
-  let selectedMountingStyles = [];
-  mountingStyleCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedMountingStyles.push(label.trim());
-  });
-  return selectedMountingStyles.join(', ');
-}
+  // funkcija kuri grazina pasirinkta moduliu gamintoja
+  function getSelectedSolarPanelManufacturer() {
+    const manufacturerSelect = document.getElementById("manufacturerSelect");
+    return manufacturerSelect.options[manufacturerSelect.selectedIndex].text;
+  }
+  // funkcija kuri grazina pasirinkta moduliu tipa
+  function getSelectedSolarPanelType() {
+    const moduleSelect = document.getElementById("moduleSelect");
+    return moduleSelect.options[moduleSelect.selectedIndex].text;
+  }
+  // funkcija kuri grazina pasirinkta montavimo sistema
+  function getSelectedMountingSystem() {
+    const systemCheckboxes = document.querySelectorAll(
+      '#dizainoPasirinktys .system-material input[type="checkbox"]:checked'
+    );
+    let selectedSystems = [];
+    systemCheckboxes.forEach((checkbox) => {
+      const label = checkbox.nextElementSibling.innerText;
+      selectedSystems.push(label.trim());
+    });
+    return selectedSystems.join(", ");
+  }
 
+  function getSelectedSolarMountingStyle() {
+    const mountingStyleCheckboxes = document.querySelectorAll(
+      '#dizainoPasirinktys .mounting-style input[type="checkbox"]:checked'
+    );
+    let selectedMountingStyles = [];
+    mountingStyleCheckboxes.forEach((checkbox) => {
+      const label = checkbox.nextElementSibling.innerText;
+      selectedMountingStyles.push(label.trim());
+    });
+    return selectedMountingStyles.join(", ");
+  }
 
-// funkcija kuri generuoja summary
-function generateSummary() {
-  const adresas = document.getElementById('adresas').value;
-  const projektoPavadinimas = document.getElementById('projektoPavadinimas').value;
-  const klientoVardas = document.getElementById('klientoVardas').value;
-  const telefonoNr = document.getElementById('telefonoNr').value;
-  const selectedRoofOptions = getSelectedRoofOptions().join(', ');
-  const selectedRoofForm = getSelectedRoofForm().join(', ');
-  const selectedRoofPitch = getSelectedRoofPitch().join(', ');
-  const pastatoAukstis = document.getElementById('pastatoAukstis').value;
-  const solarPanelManufacturer = getSelectedSolarPanelManufacturer();
-  const solarPanelType = getSelectedSolarPanelType();
-  const selectedMountingSystem = getSelectedMountingSystem();
-  const selectedSolarMountingStyle = getSelectedSolarMountingStyle();
-  
-  // paslepia google maps kai atidaro summary
-  document.getElementById('map').style.display = 'none';
+  // funkcija kuri generuoja summary
+  function generateSummary() {
+    const adresas = document.getElementById("adresas").value;
+    const projektoPavadinimas = document.getElementById(
+      "projektoPavadinimas"
+    ).value;
+    const klientoVardas = document.getElementById("klientoVardas").value;
+    const telefonoNr = document.getElementById("telefonoNr").value;
+    const selectedRoofOptions = getSelectedRoofOptions().join(", ");
+    const selectedRoofForm = getSelectedRoofForm().join(", ");
+    const selectedRoofPitch = getSelectedRoofPitch().join(", ");
+    const pastatoAukstis = document.getElementById("pastatoAukstis").value;
+    const solarPanelManufacturer = getSelectedSolarPanelManufacturer();
+    const solarPanelType = getSelectedSolarPanelType();
+    const selectedMountingSystem = getSelectedMountingSystem();
+    const selectedSolarMountingStyle = getSelectedSolarMountingStyle();
 
-  showSection('suvestinesPasirinktys');
+    // paslepia google maps kai atidaro summary
+    document.getElementById("map").style.display = "none";
 
-  const summaryContent = `
-      <p><strong>Adresas:</strong> ${adresas}</p>
-      <p><strong>Projekto Pavadinimas:</strong> ${projektoPavadinimas}</p>
-      <p><strong>Kliento Vardas:</strong> ${klientoVardas}</p>
-      <p><strong>Telefono Nr.:</strong> ${telefonoNr}</p>
-      <br>
-      <p><strong>Stogo Pasirinktys:</strong> ${selectedRoofOptions}</p>
-      <p><strong>Stogo Forma:</strong> ${selectedRoofForm}</p>
-      <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch}</p>
-      <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis}</p>
-      <br>
-      <p><strong>Moduliu Gamintojas:</strong> ${solarPanelManufacturer} <strong>Paneliu tipas:</strong> ${solarPanelType}</p>
-      <p><strong>Montavimo Sistema:</strong> ${selectedMountingSystem}</p>
-      <p><strong>Montavimo Stilius:</strong> ${selectedSolarMountingStyle}</p>
-      
-      
-      
-  `;
+    showSection("suvestinesPasirinktys");
 
-  document.getElementById('summaryContent').innerHTML = summaryContent;
-  showSection('suvestinesPasirinktys');
-}
+    const summaryContent = `<p><strong>Adresas:</strong> ${adresas}</p>
+    <p><strong>Projekto Pavadinimas:</strong> ${projektoPavadinimas}</p>
+    <p><strong>Kliento Vardas:</strong> ${klientoVardas}</p>
+    <p><strong>Telefono Nr.:</strong> ${telefonoNr}</p>
+    <br>
+    <p><strong>Stogo Pasirinktys:</strong> ${selectedRoofOptions}</p>
+    <p><strong>Stogo Forma:</strong> ${selectedRoofForm}</p>
+    <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch}</p>
+    <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis}</p>
+    <br>
+    <p><strong>Moduliu Gamintojas:</strong> ${solarPanelManufacturer} 
+    <strong>Paneliu tipas:</strong> ${solarPanelType}</p>
+    <p><strong>Montavimo Sistema:</strong> ${selectedMountingSystem}</p>
+    <p><strong>Montavimo Stilius:</strong> ${selectedSolarMountingStyle}</p>`;
 
-// Modify your event listener for the final step
-document.getElementById('testiDizainoPasirinktys').addEventListener('click', function () {
-  generateSummary();
+    document.getElementById("summaryContent").innerHTML = summaryContent;
+    showSection("suvestinesPasirinktys");
+  }
+
+  // Modify your event listener for the final step
+  document
+    .getElementById("testiDizainoPasirinktys")
+    .addEventListener("click", function () {
+      generateSummary();
+    });
 });
-});
+
 
