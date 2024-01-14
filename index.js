@@ -748,6 +748,8 @@ document.addEventListener("DOMContentLoaded", function () {
       "JAM60S20 MR 365W": { width: 105, length: 168 },
     };
   }
+  const solarPanelDimensions = get_paneliu_ilgis_plotis();
+
   // Add an event listener to the solar panel dropdown
   document
     .getElementById("moduleSelect")
