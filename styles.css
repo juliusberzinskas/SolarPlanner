@@ -275,6 +275,7 @@ input::-webkit-inner-spin-button {
 }
 
 #suvestinesPasirinktys {
+  overflow-y: auto;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -291,4 +292,10 @@ input::-webkit-inner-spin-button {
   background: #fff;
   padding: 20px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.risk-factor {
+  font-size: 1.2em; /* Make the font size larger */
+  color: red; /* Change the text color to red */
+  font-weight: bold; /* Make the font weight bold */
 }
