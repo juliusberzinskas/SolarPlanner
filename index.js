@@ -460,9 +460,9 @@ var myFunction_prev = function () {
   }
 };
 
-for (var i = 0; i < next.length; i++) {
-  next[i].addEventListener("click", myFunction_next, false);
-}
+// for (var i = 0; i < next.length; i++) {
+//   next[i].addEventListener("click", myFunction_next, false);
+// }
 
 for (var i = 0; i < previous.length; i++) {
   previous[i].addEventListener("click", myFunction_prev, false);
@@ -546,6 +546,17 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("manufacturerSelect").value
   );
 
+  document.getElementById("backFromSummary").addEventListener("click", function() {
+    // hide summary if back button is clicked
+    document.getElementById("suvestinesPasirinktys").style.display = "none";
+    // Logic to go back from the summary
+    // For example, showing the last section before summary
+    showSection("dizainoPasirinktys");
+    document.getElementById('map').style.display = 'block'; // Show the map again if hidden
+    current_active = 4; // Adjust the progress bar if needed
+    update_prograss_bar();
+});
+
   //================================================================
 
   var pazymTaipButton = document.getElementById("pazymTaip");
@@ -573,31 +584,40 @@ document.addEventListener("DOMContentLoaded", function () {
       alert("Saved Projects functionality will be implemented soon.");
     });
 
-  // Button "Testi" event listeners
-  document
-    .getElementById("testiNaujasProjektas")
-    .addEventListener("click", function () {
-      //ivedus adresa ir paspaudus "testi" parodoma kita sekcija ir atidaromas zemelapis
-      const a = document.getElementById("adresas");
-      validate_address(a.value, function (result) {
-        if (result) {
-          reset();
-          showSection("stogoPasirinktys");
-        }
-      });
-    });
+// Button "Testi" event listeners
+document.getElementById("testiNaujasProjektas").addEventListener("click", function () {
+  const adresasInput = document.getElementById("adresas");
+  if (adresasInput.value.trim() === "") {
+    alert("Prašome įvesti adresą."); // Alert the user to enter an address
+    return; // Do not proceed further
+  }
+  
+  validate_address(adresasInput.value, function (result) {
+    if (result) {
+      reset();
+      showSection("stogoPasirinktys");
+      myFunction_next(); // Move inside the validation check
+    }
+    // Removed the else branch that was calling myFunction_next()
+  });
+});
 
-  document
-    .getElementById("testiStogoPasirinktys")
-    .addEventListener("click", function () {
-      showSection("moduliuPasirinktys");
-    });
+// Other buttons should also check the 'adresas' input before calling 'myFunction_next()'
+document.getElementById("testiStogoPasirinktys").addEventListener("click", function () {
+  const adresasInput = document.getElementById("adresas");
+  if (adresasInput.value.trim() !== "") {
+    showSection("moduliuPasirinktys");
+    myFunction_next();
+  }
+});
 
-  document
-    .getElementById("testiModuliuPasirinktys")
-    .addEventListener("click", function () {
-      showSection("dizainoPasirinktys");
-    });
+document.getElementById("testiModuliuPasirinktys").addEventListener("click", function () {
+  const adresasInput = document.getElementById("adresas");
+  if (adresasInput.value.trim() !== "") {
+    showSection("dizainoPasirinktys");
+    myFunction_next();
+  }
+});
 
   // Button "Atgal" event listeners
   document
@@ -821,10 +841,10 @@ function getSelectedMountingSystem() {
   const systemCheckboxes = document.querySelectorAll('#dizainoPasirinktys .system-material input[type="checkbox"]:checked');
   let selectedSystems = [];
   systemCheckboxes.forEach(checkbox => {
-    const label = checkbox.nextElementSibling.innerText;
-    selectedSystems.push(label.trim());
+    const label = checkbox.nextElementSibling.innerText.trim();
+    selectedSystems.push(label);
   });
-  return selectedSystems.join(', ');
+  return selectedSystems.join(', '); // Joining the array elements into a single string
 }
 
 function getSelectedSolarMountingStyle() {
@@ -863,18 +883,18 @@ const panelImages = {
 const systemImages = {
 
 // flat
-'D-Dome 6 Xpress' : 'foto/system/D-Dome 6 Xpress.png',
-'D-Dome 6.15': 'foto/system/D-Dome 6.15.png',
-'D-Dome 6 Classic' : 'foto/system/D-Dome 6 Classic.png',
-'SingleRail Bituminas' : 'foto/system/SingleRail Bituminas.png',
+'D-Dome 6 Xpress' : 'foto/system/D-Dome 6 Xpress.jpg',
+'D-Dome 6.15': 'foto/system/D-Dome 6.15.jpg',
+'D-Dome 6 Classic' : 'foto/system/D-Dome 6 Classic.jpg',
+'SingleRail Bituminas' : 'foto/system/SingleRail Bituminas.',
 
 //pitch
-'SingleRail 4.30 čerpės' : 'foto/system/SingleRail 4.30 c.png',
-'SingleRail 4.30 siūlės danga' : 'foto/system/SingleRail 4.30 siūlės.png',
-'SpeedRail 4.30 plienas' : 'foto/system/SpeedRail 4.30 plienas.png',
-'SolidRail 4.30R čerpės' : 'foto/system/SolidRail 4.30R čerpės.png' ,
-'SolidRail 4.30R siulės danga' : 'foto/system/SolidRail 4.30R siulės.png',
-'SolidRail 4.30R plienas' : 'foto/system/SolidRail 4.30R plienas.png'
+'SingleRail 4.30 čerpės' : 'foto/system/SingleRail 4.30 c.jpg',
+'SingleRail 4.30 siūlės danga' : 'foto/system/SingleRail 4.30 siūlės.jpg',
+'SpeedRail 4.30 plienas' : 'foto/system/SpeedRail 4.30 plienas.jpg',
+'SolidRail 4.30R čerpės' : 'foto/system/SolidRail 4.30R čerpės.jpg' ,
+'SolidRail 4.30R siulės danga' : 'foto/system/SolidRail 4.30R siulės.jpg',
+'SolidRail 4.30R plienas' : 'foto/system/SolidRail 4.30R plienas.jpg'
 };
 
 
@@ -888,7 +908,7 @@ function generateSummary() {
   const selectedRoofForm = getSelectedRoofForm().join(', ');
   const selectedRoofPitch = getSelectedRoofPitch().join(', ');
   const isRoofPitchGreaterThan25 = document.getElementById('stogoNuolydis25').checked;
-  const roofPitchRisk = isRoofPitchGreaterThan25 ? `<span class="risk-factor">Risk Factor: > 25°</span>` : '';
+  const roofPitchRisk = isRoofPitchGreaterThan25 ? `<span class="risk-factor">!Rizikos identifikavimas! Stogo nuolydis daugiau 25°. Turėtu būti pasirūpinta specialiomis apsaugos priemonėmis</span>` : '';
   const pastatoAukstis = document.getElementById('pastatoAukstis').value;
   const solarPanelManufacturer = getSelectedSolarPanelManufacturer();
   const solarPanelType = getSelectedSolarPanelType();
@@ -927,6 +947,16 @@ function generateSummary() {
   const riskFactorString = riskFactors.join(", ");
 //=========================================================================
 
+//=========================================================================
+let mountingSystemImagesHTML = '';
+selectedMountingSystem.split(', ').forEach(system => {
+  const imageUrl = systemImages[system.trim()];
+  if (imageUrl) {
+    mountingSystemImagesHTML += `<img src="${imageUrl}" alt="${system}" style="width:500px;height:auto;">`;
+  }
+});
+//=========================================================================
+
   // paslepia google maps kai atidaro summary
   document.getElementById('map').style.display = 'none';
 
@@ -949,10 +979,11 @@ function generateSummary() {
       <p><strong>Moduliu Gamintojas:</strong> ${solarPanelManufacturer} <strong>Paneliu tipas:</strong> ${solarPanelType}</p>
       <img src="${solarPanelImage}" alt="${solarPanelType}" style="width:500px;height:auto;">
       <p><strong>Montavimo Sistema:</strong> ${selectedMountingSystem}</p>
+      ${mountingSystemImagesHTML}
       <p><strong>Montavimo Stilius:</strong> ${selectedSolarMountingStyle}</p>
       <br>
-      <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch} ${isRoofPitchGreaterThan25 ? '<span class="risk-factor">Risk Factor: > 25°</span>' : ''}</p>
-      <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis} ${parseInt(pastatoAukstis) > 8 ? '<span class="risk-factor">Risk Factor: Building height > 8m</span>' : ''}</p>
+      <p><strong>Stogo Nuolydis:</strong> ${selectedRoofPitch} ${isRoofPitchGreaterThan25 ? '<span class="risk-factor">!Rizikos identifikavimas! Stogo nuolydis daugiau nei 25°. Turėtu būti pasirūpinta specialiomis apsaugos priemonėmis</span>' : ''}</p>
+      <p><strong>Pastato Aukstis:</strong> ${pastatoAukstis} ${parseInt(pastatoAukstis) > 8 ? '<span class="risk-factor">!Rizikos identifikavimas! Pastato aukštis daugiau nei 8 metrai. Turėtu būti pasirūpinta specialiomis apsaugos priemonėmis</span>' : ''}</p>
       <br>
       <br>
 
@@ -973,6 +1004,9 @@ function generateSummary() {
   summaryContainer.appendChild(newSummaryContent);
 
   showSection('suvestinesPasirinktys');
+
+  current_active = 5; // Assuming summary is step 5
+    update_prograss_bar();
 }
 
 // Modify your event listener for the final step
