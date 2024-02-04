@@ -3,17 +3,16 @@ var keyboard_listener = null; //reikalinga lstenerio panaikinimui
 
 //globalios reiksmes
 var koordinaciu_kvadratas = [];
-var koordinaciu_kvadratas_kliutis = [];
 var linijos;
-var linijos_kliutis;
-var linijos_susidurimas;
+var linijos_susidurimas_masyvas = [];
 let infoWindow;
 var markeriai = [];
-var markeriai_kliutis = [];
 var active_marker = null;
 var area = new plotas();
-var area_kliutis = new plotas();
-var area_susidurimas = new plotas();
+
+var kliuciu_masyvas = [];
+var id = 1;
+var dabartine_kliutis = new kliutis();
 
 var pazymTaipButton = document.getElementById("pazymTaip");
 
@@ -29,8 +28,15 @@ const kliutis_marker_icon =
 //REDAGUOTI NORINT PADIDINT AR SUMAZINTI MARKERIU LIMITA
 const Markeriu_limitas = 4;
 
-import { plotas } from "./Extra_funkcijos.js";
+import {
+  plotas,
+  extra_Listener,
+  kliutis,
+  susidurimas,
+} from "./Extra_funkcijos.js";
 
+var map_listeneriai = [];
+var formu_listeneriu_masyvas = [];
 
 async function initMap(koordinates, zoom_level) {
   //pagrindine funkcija kuri tiesiog sukuria pati zemelapi i musu html"o diva
@@ -52,7 +58,6 @@ async function initMap(koordinates, zoom_level) {
     mapTypeId: google.maps.MapTypeId.SATELLITE,
   });
 
-
   //funkcija kuri paspaudus delete panaikina 'active' markeri,
   //nubraizo naujas linijas ir apskaiciuoja nauja plota
   keyboard_listener = function (e) {
@@ -66,36 +71,44 @@ async function initMap(koordinates, zoom_level) {
         active_marker = markeriai[markeriai.length - 1];
 
         if (active_marker == null)
-          active_marker = markeriai_kliutis[markeriai_kliutis.length - 1];
+          active_marker =
+            dabartine_kliutis.markeriai_kliutis[
+              dabartine_kliutis.markeriai_kliutis.length - 1
+            ];
 
         //atnaujinamas zemelapis
         atnaujinti_linijas();
         atnaujinti_kliuciu_linijas();
-      } else if (
-        active_marker != null &&
-        active_marker.get("id") == "kliutis"
-      ) {
-        //panaikinamas markeris is bendro masyvo
-        markeriai_kliutis.splice(markeriai_kliutis.indexOf(active_marker), 1);
-        //markeris panaikinamas is zemelapio
-        active_marker.setMap(null);
-        //paskutinis markeris esantis masyve padaromas 'active'
-        active_marker = markeriai_kliutis[markeriai_kliutis.length - 1];
+      } else if (active_marker != null) {
+        var id = active_marker.get("id");
 
-        if (active_marker == null)
-          active_marker = markeriai[markeriai.length - 1];
+        kliuciu_masyvas.forEach((kliutis) => { // visi kliuties markeriai yra panaikinami
+          if (kliutis.kliutis_id == id) {
+            kliutis.markeriai_kliutis.forEach((markeris) => {
+              markeris.setMap(null);
+            });
+            kliutis.markeriai_kliutis = [];
 
-        //atnaujinamas zemelapis
-        atnaujinti_linijas();
-        atnaujinti_kliuciu_linijas();
+            active_marker = markeriai[markeriai.length - 1];
+
+            //atnaujinamas zemelapis
+            atnaujinti_linijas();
+            atnaujinti_kliuciu_linijas();
+
+            kliutis.reset();
+            kliuciu_masyvas.splice(kliuciu_masyvas.indexOf(kliutis), 1);
+            return;
+          }
+        });
       }
     }
   };
 
   document.addEventListener("keyup", keyboard_listener);
- // =======================================================
+
+  // =======================================================
   //======================Pagrindine zona=============
-  map.addListener("click", (mapsMouseEvent) => {
+  const map_listener_pagrindinis = (mapsMouseEvent) => {
     //funkcija, kuri ivyksta paspaudus ant zemelapio
 
     if (!pazymTaipButton.checked) {
@@ -130,14 +143,20 @@ async function initMap(koordinates, zoom_level) {
         atnaujinti_kliuciu_linijas();
       }
     }
-  });
+  };
+  map_listeneriai.push(map_listener_pagrindinis);
   //===================================================
   //=====================Kliuciu zona=================
-  map.addListener("click", (mapsMouseEvent) => {
+  const map_listener_kliutis = (mapsMouseEvent) => {
     //funkcija, kuri ivyksta paspaudus ant zemelapio
     if (pazymTaipButton.checked) {
-      if (koordinaciu_kvadratas_kliutis.length > Markeriu_limitas - 1) {
+      if (
+        dabartine_kliutis.koordinaciu_kvadratas_kliutis.length >
+        Markeriu_limitas - 1
+      ) {
         window.alert("Markeriu limitas pasiektas"); //pasiekus "Markeriu_limitas" limita, nebeleidzia deti daugiau markeriu
+        dabartine_kliutis = dabartine_kliutis.set_done();
+        id = kliuciu_masyvas.length + 1;
       } else {
         const marker = new google.maps.Marker({
           //paspaudus sukuriamas markeris, kuri galima judinti
@@ -145,7 +164,7 @@ async function initMap(koordinates, zoom_level) {
           icon: kliutis_marker_icon,
           position: mapsMouseEvent.latLng,
           map,
-          id: "kliutis",
+          id: id,
         });
         active_marker = marker;
         //pajudinus markeri atnaujinamas zemelapis
@@ -161,12 +180,36 @@ async function initMap(koordinates, zoom_level) {
           atnaujinti_linijas();
           atnaujinti_kliuciu_linijas();
         });
-        markeriai_kliutis.push(marker);
+        // markeriai_kliutis.push(marker);
+        dabartine_kliutis.markeriai_kliutis.push(marker);
+
+        if (dabartine_kliutis.markeriai_kliutis.length == 1) {
+          // tik naujas kliutis ideda i masyva
+          dabartine_kliutis.kliutis_id = id;
+          kliuciu_masyvas.push(dabartine_kliutis);
+        }
 
         atnaujinti_linijas();
         atnaujinti_kliuciu_linijas();
       }
     }
+  };
+  map_listeneriai.push(map_listener_kliutis);
+
+  map_listeneriai.forEach((Listener) => {
+    google.maps.event.addListener(map, "click", Listener);
+  });
+}
+
+//aktyvuoja neactyius listenerius, kad butu galima deti markerius ant nubraizytu formu
+function activate_listeners() {
+  formu_listeneriu_masyvas.forEach((Listener) => {
+    map_listeneriai.forEach((element) => {
+      if (Listener.active == false) {
+        Listener.Listener.addListener("click", element);
+      }
+    });
+    Listener.active = true;
   });
 }
 
@@ -202,130 +245,171 @@ function createJstsPolygon(geometryFactory, polygon) {
 
 function reset() {
   //nunulinamos reiksmes
+  formu_listeneriu_masyvas = [];
+  map_listeneriai = [];
   koordinaciu_kvadratas = [];
-  koordinaciu_kvadratas_kliutis = [];
   linijos = null;
-  linijos_kliutis = null;
-  linijos_susidurimas = null;
+  linijos_susidurimas_masyvas = null;
   infoWindow = null;
   markeriai = [];
-  markeriai_kliutis = [];
   active_marker = null;
+  dabartine_kliutis.reset();
   if (keyboard_listener != null)
     //atidarius zemelapi naudojant nauja adresa, senas listeneris yra panaikinamas, kad nesidubliuotu
     document.removeEventListener("keyup", keyboard_listener);
   keyboard_listener = null;
+
+  kliuciu_masyvas.forEach((kliutis) => {
+    kliutis.reset();
+  });
 }
-
-
 
 //=============================nupiesia kliuciu linijas===========================
 function atnaujinti_kliuciu_linijas() {
-  koordinaciu_kvadratas_kliutis = []; //isvalomos senos koordinates
+  kliuciu_masyvas.forEach((kliutis) => {
+    // koordinaciu_kvadratas_kliutis = []; //isvalomos senos koordinates
+    kliutis.koordinaciu_kvadratas_kliutis = []; //asd
 
-  if (linijos_kliutis != null) {
-    linijos_kliutis.setMap(null); //panaikinamos senos linijos
-  }
+    // document.removeEventListener("click", test[1]);
 
-  if (linijos_susidurimas != null) {
-    linijos_susidurimas.setMap(null); //panaikinamos senos linijos
-  }
+    // if (linijos_kliutis != null) {
+    //   linijos_kliutis.setMap(null); //panaikinamos senos linijos
+    // }
 
-  if (infoWindow != null) infoWindow.close();
+    if (kliutis.linijos_kliutis != null) {
+      kliutis.linijos_kliutis.setMap(null); //panaikinamos senos linijos
+    }
 
-  for (var i = 0; i < markeriai_kliutis.length; i++) {
-    //gaunamos markerio koordinates ir jos idedamos i "koordinaciu_kvadratas" masyva
-    const myLatlng = {
-      lat: markeriai_kliutis[i].position.lat(),
-      lng: markeriai_kliutis[i].position.lng(),
-    };
-    koordinaciu_kvadratas_kliutis.push(myLatlng);
-    markeriai_kliutis[i].setIcon(kliutis_marker_icon);
-  }
-  if (active_marker != null) active_marker.setIcon(active_marker_icon);
-
-  //nupiesiama juosta jeigu koordinaciu yra 2 arba daugiau
-  //uzpildomas plotas tarp liniju jei koordinaciu yra 3 arba daugiau
-  if (koordinaciu_kvadratas_kliutis.length > 1) {
-    linijos_kliutis = new google.maps.Polygon({
-      //nupiesiama forma
-      path: koordinaciu_kvadratas_kliutis,
-      strokeColor: "#1600dd",
-      strokeOpacity: 0.8,
-      strokeWeight: 2,
-      fillColor: "white",
-      fillOpacity: 0.25,
-    });
-
-    linijos_kliutis.setMap(map); // forma nupiesiama ant zemelapio
-
-    if (koordinaciu_kvadratas_kliutis.length > 2) {
-      //apskaiciuojamas apytikslis formos plotas jei yra 3 linijos arba daugiau
-      area_kliutis = new plotas(
-        Math.round(GMGS.computeArea(linijos_kliutis.getPath()))
-      );
-
-      var bounds = new google.maps.LatLngBounds();
-      koordinaciu_kvadratas_kliutis.forEach((elementas) =>
-        bounds.extend(elementas)
-      ); //apskaiciuojamas formos centras
-
-      if (infoWindow != null) infoWindow.close(); //jei yra, panaikinamas senas info langas
-      infoWindow = new google.maps.InfoWindow({
-        //sukuriamas info langas formos centre ir parasomas formos plotas
-        content: area_kliutis.ploto_eilute,
-        position: bounds.getCenter(),
+    if (linijos_susidurimas_masyvas != null)
+      linijos_susidurimas_masyvas.forEach((linija) => {
+        if (linija != null) {
+          linija.susidurimo_linija.setMap(null); //panaikinamos senos linijos
+        }
       });
 
-      infoWindow.open(map);
+    if (infoWindow != null) infoWindow.close();
 
-      linijos_kliutis.addListener("click", (mapsMouseEvent) => {
-        infoWindow.close();
+    for (var i = 0; i < kliutis.markeriai_kliutis.length; i++) {
+      //gaunamos markerio koordinates ir jos idedamos i "koordinaciu_kvadratas" masyva
+      const myLatlng = {
+        lat: kliutis.markeriai_kliutis[i].position.lat(),
+        lng: kliutis.markeriai_kliutis[i].position.lng(),
+      };
+      kliutis.koordinaciu_kvadratas_kliutis.push(myLatlng);
+      kliutis.markeriai_kliutis[i].setIcon(kliutis_marker_icon);
+    }
+
+    if (active_marker != null && active_marker.get("id") == kliutis.kliutis_id)
+      kliutis.markeriai_kliutis.forEach((marker) => {
+        marker.setIcon(active_marker_icon);
+      });
+
+    //nupiesiama juosta jeigu koordinaciu yra 2 arba daugiau
+    //uzpildomas plotas tarp liniju jei koordinaciu yra 3 arba daugiau
+    if (kliutis.koordinaciu_kvadratas_kliutis.length > 1) {
+      kliutis.linijos_kliutis = new google.maps.Polygon({
+        //nupiesiama forma
+        path: kliutis.koordinaciu_kvadratas_kliutis,
+        strokeColor: "#1600dd",
+        strokeOpacity: 0.8,
+        strokeWeight: 2,
+        fillColor: "white",
+        fillOpacity: 0.25,
+      });
+
+      // test.push(new extra_Listener(kliutis.linijos_kliutis));
+      // activate_listeners();
+
+      kliutis.linijos_kliutis.setMap(map); // forma nupiesiama ant zemelapio
+
+      if (kliutis.koordinaciu_kvadratas_kliutis.length > 2) {
+        //apskaiciuojamas apytikslis formos plotas jei yra 3 linijos arba daugiau
+        kliutis.area_kliutis = new plotas(
+          Math.round(GMGS.computeArea(kliutis.linijos_kliutis.getPath()))
+        );
+
+        var bounds = new google.maps.LatLngBounds();
+        kliutis.koordinaciu_kvadratas_kliutis.forEach((elementas) =>
+          bounds.extend(elementas)
+        ); //apskaiciuojamas formos centras
+
+        if (infoWindow != null) infoWindow.close(); //jei yra, panaikinamas senas info langas
         infoWindow = new google.maps.InfoWindow({
-          //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
-          content: area_kliutis.ploto_eilute,
-          position: mapsMouseEvent.latLng,
+          //sukuriamas info langas formos centre ir parasomas formos plotas
+          content: kliutis.area_kliutis.ploto_eilute,
+          position: bounds.getCenter(),
         });
 
         infoWindow.open(map);
-      });
 
-      console.log("Kliutis " + area_kliutis.ploto_eilute); // debug
+        // infowindow parodomas paspaudus desini peles mygtuka
+        kliutis.linijos_kliutis.addListener("contextmenu", (mapsMouseEvent) => {
+          infoWindow.close();
+          infoWindow = new google.maps.InfoWindow({
+            //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
+            content: kliutis.area_kliutis.ploto_eilute,
+            position: mapsMouseEvent.latLng,
+          });
+
+          infoWindow.open(map);
+        });
+
+        console.log("Kliutis " + kliutis.area_kliutis.ploto_eilute); // debug
+      }
     }
-  }
-  // ===============================Apskaiciuojamas susidurimas tarp liniju ir kliuciu==============
-  if (
-    koordinaciu_kvadratas_kliutis.length > 2 &&
-    koordinaciu_kvadratas.length > 2
-  ) {
-    var geometryFactory = new jsts.geom.GeometryFactory();
+    // ===============================Apskaiciuojamas susidurimas tarp liniju ir kliuciu==============
+  });
 
-    var figura = createJstsPolygon(geometryFactory, linijos);
-    var figura_kliutis = createJstsPolygon(geometryFactory, linijos_kliutis);
-
-    var intersection = figura.intersection(figura_kliutis);
-
-    linijos_susidurimas = drawIntersectionArea(map, intersection);
-    try {
-      area_susidurimas = new plotas(
-        Math.round(GMGS.computeArea(linijos_susidurimas.getPath()))
+  linijos_susidurimas_masyvas = []; // Initialize as an array if not already
+  kliuciu_masyvas.forEach((kliutis) => {
+    if (
+      kliutis.koordinaciu_kvadratas_kliutis.length > 2 &&
+      koordinaciu_kvadratas.length > 2
+    ) {
+      var geometryFactory = new jsts.geom.GeometryFactory();
+      var figura = createJstsPolygon(geometryFactory, linijos);
+      var figura_kliutis = createJstsPolygon(
+        geometryFactory,
+        kliutis.linijos_kliutis
       );
-      area = new plotas(area.plotas - area_susidurimas.plotas);
-    } catch (error) {
-      console.log(error);
+
+      try {
+        var intersection = figura.intersection(figura_kliutis);
+
+        linijos_susidurimas_masyvas.push(
+          new susidurimas(drawIntersectionArea(map, intersection))
+        );
+      } catch (error) {
+        console.log(error);
+      }
     }
+  });
+  if (linijos_susidurimas_masyvas != null)
+    linijos_susidurimas_masyvas.forEach((linija) => {
+      try {
+        linija.area = new plotas(
+          Math.round(GMGS.computeArea(linija.susidurimo_linija.getPath()))
+        );
+        area = new plotas(area.plotas - linija.area.plotas);
 
-    linijos_susidurimas.addListener("click", (mapsMouseEvent) => {
-      infoWindow.close();
-      infoWindow = new google.maps.InfoWindow({
-        //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
-        content: area_susidurimas.ploto_eilute,
-        position: mapsMouseEvent.latLng,
-      });
+        // infowindow parodomas paspaudus desini peles mygtuka
+        linija.susidurimo_linija.addListener(
+          "contextmenu",
+          (mapsMouseEvent) => {
+            infoWindow.close();
+            infoWindow = new google.maps.InfoWindow({
+              //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
+              content: linija.area.ploto_eilute,
+              position: mapsMouseEvent.latLng,
+            });
 
-      infoWindow.open(map);
+            infoWindow.open(map);
+          }
+        );
+      } catch (error) {
+        console.log(error);
+      }
     });
-  }
 }
 
 //
@@ -364,6 +448,9 @@ function atnaujinti_linijas() {
       fillOpacity: 0.15,
     });
 
+    formu_listeneriu_masyvas.push(new extra_Listener(linijos));
+    activate_listeners();
+
     linijos.setMap(map); // forma nupiesiama ant zemelapio
 
     if (koordinaciu_kvadratas.length > 2) {
@@ -382,7 +469,7 @@ function atnaujinti_linijas() {
 
       infoWindow.open(map);
 
-      linijos.addListener("click", (mapsMouseEvent) => {
+      linijos.addListener("contextmenu", (mapsMouseEvent) => {
         infoWindow.close();
         infoWindow = new google.maps.InfoWindow({
           //paspaudus ant formos, sukuriamas infowindow su formos plociu paspaudimo vietoje
@@ -397,7 +484,6 @@ function atnaujinti_linijas() {
     }
   }
 }
-
 //================================================================
 //==========================update google map=====================
 const gatves_adresas = document.getElementById("adresas");
