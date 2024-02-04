@@ -299,14 +299,18 @@ font-size: 1.2em; /* Make the font size larger */
 color: red; /* Change the text color to red */
 font-weight: bold; /* Make the font weight bold */
 }
+#backFromSummary{
+  margin-right: 1.5rem;
+  gap:10px;
+}
 
 #print{
 font-family: 'Oswald';
 color: #0066CC;
-font-size: 20px;
-padding: 0.5rem ;
+font-size: 15px;
 background-color: white;
-border: 2px;
+padding: 0.5rem 2rem 0.5rem 2rem;
+border: none;
 box-shadow: rgba(0, 0, 0, 0.2) 0px 12px 28px 0px, rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.05) 0px 0px 0px 1px inset;
 border-radius: 1px;
 flex-direction: row;
@@ -315,10 +319,17 @@ cursor: pointer;
 transition: 0.5s;
 margin-right: 1.5rem;
 gap:10px;
+
+float: left;
+bottom: 60px;
+left: 20px;
+color: #0066CC;
+background: #fff;
+border-color: #0066CC ;
 }
 
 #print img{
-  width: 20px;
+  width: 15px;
   height: auto;
 }
 
@@ -330,18 +341,26 @@ cursor: pointer;
 
 #deleted{
 font-family: 'Oswald';
-background-color: white;;
-color:#FF3131;
-font-size: 20px;
-padding: 0.5rem 1rem ;
-border: 2px;
+color: #FF3131;
+font-size: 15px;
+background-color: white;
+padding: 0.5rem 2rem 0.5rem 2rem;
+border: none;
 box-shadow: rgba(0, 0, 0, 0.2) 0px 12px 28px 0px, rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, rgba(255, 255, 255, 0.05) 0px 0px 0px 1px inset;
- border-radius: 1px;
+border-radius: 1px;
 flex-direction: row;
 align-items: center;
 cursor: pointer;
 transition: 0.5s;
+margin-right: 1.5rem;
 gap:10px;
+
+float: left;
+bottom: 60px;
+left: 20px;
+color: #FF3131;
+background: #fff;
+border-color: #FF3131 ;
 }
 #deleted img{
   width: 20px;
