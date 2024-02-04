@@ -1,3 +1,6 @@
+<?php session_start() ?>
+
+
 <!DOCTYPE html>
 <html lang="lt">
 
@@ -14,16 +17,17 @@
 
 <body>
     <div id="initialOptions">
-        <h2><span>Sveiki prisijungę</span><br> į saulės panelių planavimo įrankį</h2>
-        <button id="createNewProject">Sukurti naują projektą </button>
+        
+       <h2><span>Sveiki prisijungę, </span><br> į saulės panelių planavimo įrankį</h2>
+        <button id="createNewProject">Sukurti naują projektą <img src="images/new.png" alt=""> </button>
         <br>
-        <button id="viewSavedProjects">Išsaugoti projektai</button>
-    </div>
+        <button id="viewSavedProjects"><a href="login.php" id="atsijungti">Atsijungti<img src="images/out.png" alt=""></a></button>
+        </div>
     </div>
 
     <div class="main-header">
         <div class="logo">
-            <img src="images/logo2.png" alt="">
+           <a href="/index.php"><img src="images/logo2.png" alt=""></a>
         </div>
 
         <div class="main-nav">
@@ -233,9 +237,13 @@
                 <h3 class="step-title">PROJEKTO SUVESTINĖ</h3>
                 <!-- The summary content will be dynamically inserted here -->
                 <div id="summaryContent"></div>
-                <button class="btn prev" id="backFromSummary">Grįžti</button>
             </section>
+            
+        <button onclick="handlePrint()" id="print">Atsisiųsti .pdf <img src="images/siusti.png" alt=""></button>
+        <button id="deleted"> <a href="index.php" style="text-decoration: none;color:#FF3131";>Ištrinti<img src="images/trinti.png" alt=""></a></button>
+        <button class="btn prev" id="backFromSummary">Grįžti</button>
         </div>
+
 
         <section id="map">
             <h1>Mano Žemėlapis</h1>
@@ -248,7 +256,13 @@
     <!-- Google Maps JavaScript API -->
     <script type="module" src="index.js"></script>
     <script>(g => { var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__", m = document, b = window; b = b[c] || (b[c] = {}); var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams, u = () => h || (h = new Promise(async (f, n) => { await (a = m.createElement("script")); e.set("libraries", [...r] + ""); for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]); e.set("callback", c + ".maps." + q); a.src = `https://maps.${c}apis.com/maps/api/js?` + e; d[q] = f; a.onerror = () => h = n(Error(p + " could not load.")); a.nonce = m.querySelector("script[nonce]")?.nonce || ""; m.head.append(a) })); d[l] ? console.warn(p + " only loads once. Ignoring:", g) : d[l] = (f, ...n) => r.add(f) && u().then(() => d[l](f, ...n)) })
-            ({ key: "AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg", v: "beta", libraries: "geometry" });</script>
+            ({ key: "AIzaSyAv5E1f9k1dTcVec6JCOnXhu8M2qYdZous", v: "beta", libraries: "geometry" });</script>
 
 </body>
 </html>
+
+<script>
+    function handlePrint(){
+        print();
+    }
+</script>
