@@ -1022,7 +1022,7 @@ function generateSummary() {
     markersParameters += `&markers=color:red%7C${markeriai[i].position.lat()},${markeriai[i].position.lng()}`;
   }
 
-  const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?size=900x600&maptype=roadmap${markersParameters}&path=color:0xff0000ff|weight:5|${pathCoordinates}&key=AIzaSyDKJmOVKARKbWydywPqNkAuNxCzA7JEjzg`;
+  const staticMapUrl = `https://maps.googleapis.com/maps/api/staticmap?size=900x600&maptype=roadmap${markersParameters}&path=color:0xff0000ff|weight:5|${pathCoordinates}&key=API_KEY`;
   //=========================================================================
 
   //=============================risk factor=================================
